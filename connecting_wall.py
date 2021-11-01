@@ -16,22 +16,22 @@ layout = [
         Clue("D"),
     ],
     [
-        Clue("D"),
         Clue("E"),
         Clue("F"),
         Clue("G"),
+        Clue("H"),
     ],
     [
-        Clue("H"),
         Clue("I"),
         Clue("J"),
         Clue("K"),
+        Clue("L"),
     ],
     [
-        Clue("L"),
         Clue("M"),
         Clue("N"),
         Clue("O"),
+        Clue("P"),
     ],
 ]
 
@@ -39,6 +39,7 @@ clue_strings = [clue.clue for sublist in layout for clue in sublist]
 
 window = sg.Window("Connecting Wall", layout, auto_size_text=True)
 
+n_selected = 0
 while True:
     event, values = window.read()
     print(event)
@@ -48,8 +49,17 @@ while True:
         if not window[event].activated:
             window[event].Update(button_color=("black", "yellow"))
             window[event].activated = True
+            n_selected += 1
+            if n_selected == 4:
+                selected = []
+                for sublist in layout:
+                    for clue in sublist:
+                        if clue.activated:
+                            selected.append(clue.clue)
+                print(selected)
         else:
             window[event].Update(button_color=("red", "green"))
             window[event].activated = False
+            n_selected -= 1
 
 window.close()
