@@ -42,87 +42,88 @@ def load_clues(filename):
     return clues
 
 
-try:
-    clue_file = sys.argv[1]
-except IndexError:
-    clue_file = "clues.yml"
+if __name__ == "__main__":
+    try:
+        clue_file = sys.argv[1]
+    except IndexError:
+        clue_file = "clues.yml"
 
-clues = load_clues(clue_file)
-shuffle(clues)
-clue_strings = [clue.clue for clue in clues]
-time_limit = 3 * 60000  # milliseconds
+    clues = load_clues(clue_file)
+    shuffle(clues)
+    clue_strings = [clue.clue for clue in clues]
+    time_limit = 3 * 60000  # milliseconds
 
-layout = [clues[i : i + 4] for i in range(0, len(clues), 4)]
-layout.append(
-    [
-        sg.ProgressBar(
-            time_limit,
-            orientation="h",
-            size=(75, 20),
-            key="progressbar",
-        )
-    ]
-)
+    layout = [clues[i : i + 4] for i in range(0, len(clues), 4)]
+    layout.append(
+        [
+            sg.ProgressBar(
+                time_limit,
+                orientation="h",
+                size=(75, 20),
+                key="progressbar",
+            )
+        ]
+    )
 
-window = sg.Window("Connecting Wall", layout, auto_size_text=True)
-progress_bar = window["progressbar"]
+    window = sg.Window("Connecting Wall", layout, auto_size_text=True)
+    progress_bar = window["progressbar"]
 
-selected = []
-groups_found = 0
-lives_remaining = 3
-timer = 0
-interval = 100  # ms
-frozen = False
-while True:
-    event, values = window.read(timeout=interval if not frozen else None)
-    timer += interval
-    progress_bar.UpdateBar(timer)
+    selected = []
+    groups_found = 0
+    lives_remaining = 3
+    timer = 0
+    interval = 100  # ms
+    frozen = False
+    while True:
+        event, values = window.read(timeout=interval if not frozen else None)
+        timer += interval
+        progress_bar.UpdateBar(timer)
 
-    if event == sg.WIN_CLOSED:
-        break
-    elif event in clue_strings:
-        print(event, end=": ")
-        if not window[event].activated:
-            window[event].activate(groups_found)
-            selected.append(window[event])
-        else:
-            window[event].deactivate()
-            selected.remove(window[event])
+        if event == sg.WIN_CLOSED:
+            break
+        elif event in clue_strings:
+            print(event, end=": ")
+            if not window[event].activated:
+                window[event].activate(groups_found)
+                selected.append(window[event])
+            else:
+                window[event].deactivate()
+                selected.remove(window[event])
 
-    if len(selected) == 4:
-        same_group = all(x.connection == selected[0].connection for x in selected[1:])
-        if same_group:
-            # rearrange wall
-            print("Group found!")
-            groups_found += 1
-            [clue.Update(disabled=True) for clue in selected]
-            if groups_found == 2:
-                print(f"{lives_remaining} lives remaining")
-        else:
-            print("Incorrect")
-            [clue.deactivate() for clue in selected]
-            if groups_found == 2:
-                lives_remaining -= 1
-                print(
-                    f"{lives_remaining} {'life' if lives_remaining == 1 else 'lives'} remaining"
-                )
-        n_selected = 0
-        selected = []
+        if len(selected) == 4:
+            same_group = all(x.connection == selected[0].connection for x in selected[1:])
+            if same_group:
+                # rearrange wall
+                print("Group found!")
+                groups_found += 1
+                [clue.Update(disabled=True) for clue in selected]
+                if groups_found == 2:
+                    print(f"{lives_remaining} lives remaining")
+            else:
+                print("Incorrect")
+                [clue.deactivate() for clue in selected]
+                if groups_found == 2:
+                    lives_remaining -= 1
+                    print(
+                        f"{lives_remaining} {'life' if lives_remaining == 1 else 'lives'} remaining"
+                    )
+            n_selected = 0
+            selected = []
 
-    dead = lives_remaining == 0
-    solved = groups_found == 3
-    out_of_time = timer >= time_limit
-    if dead or solved or out_of_time:
-        [clue.Update(disabled=True) for clue in clues]
-        frozen = True
+        dead = lives_remaining == 0
+        solved = groups_found == 3
+        out_of_time = timer >= time_limit
+        if dead or solved or out_of_time:
+            [clue.Update(disabled=True) for clue in clues]
+            frozen = True
 
-    if dead:
-        sg.popup_ok("Out of lives - The wall has frozen")
+        if dead:
+            sg.popup_ok("Out of lives - The wall has frozen")
 
-    if solved:
-        sg.popup_ok("Congratualtions! You've solved the wall!")
+        if solved:
+            sg.popup_ok("Congratualtions! You've solved the wall!")
 
-    if out_of_time:
-        sg.popup_ok("Out of time - The wall has frozen")
+        if out_of_time:
+            sg.popup_ok("Out of time - The wall has frozen")
 
-window.close()
+    window.close()
