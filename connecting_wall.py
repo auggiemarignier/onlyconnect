@@ -1,5 +1,6 @@
 import PySimpleGUI as sg
 from random import shuffle
+import time
 
 
 class Clue(sg.Button):
@@ -52,20 +53,35 @@ clues = [
 shuffle(clues)
 
 layout = [clues[i : i + 4] for i in range(0, len(clues), 4)]
-
 clue_strings = [clue.clue for sublist in layout for clue in sublist]
 
+time_limit = 3 * 60000  # milliseconds
+layout.append(
+    [
+        sg.ProgressBar(
+            time_limit,
+            orientation="h",
+            size=(75, 20),
+            key="progressbar",
+        )
+    ]
+)
+
 window = sg.Window("Connecting Wall", layout, auto_size_text=True)
+progress_bar = window["progressbar"]
 
 selected = []
 groups_found = 0
 lives_remaining = 3
+timer = 0
 while True:
-    event, values = window.read()
-    print(event, end=": ")
+    event, values = window.read(timeout=100)  # 100ms
+    timer += 100  # counts every 100ms
+    progress_bar.UpdateBar(timer)
     if event == sg.WIN_CLOSED:
         break
     elif event in clue_strings:
+        print(event, end=": ")
         if not window[event].activated:
             window[event].Update(button_color=Clue.selection_colour(groups_found))
             window[event].activate()
@@ -90,11 +106,14 @@ while True:
                 clue.deactivate()
             if groups_found == 2:
                 lives_remaining -= 1
-                print(f"{lives_remaining} {'life' if lives_remaining == 1 else 'lives'} remaining")
+                print(
+                    f"{lives_remaining} {'life' if lives_remaining == 1 else 'lives'} remaining"
+                )
         n_selected = 0
         selected = []
 
-    if lives_remaining == 0 or groups_found == 3:
+    out_of_time = timer >= time_limit
+    if lives_remaining == 0 or groups_found == 3 or out_of_time:
         [clue.Update(disabled=True) for clue in clues]
 
     if lives_remaining == 0:
@@ -102,5 +121,8 @@ while True:
 
     if groups_found == 3:
         sg.popup_ok("Congratualtions! You've solved the wall!")
+
+    if out_of_time:
+        sg.popup_ok("Out of time - The wall has frozen")
 
 window.close()
