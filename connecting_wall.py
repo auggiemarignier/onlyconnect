@@ -94,7 +94,7 @@ while True:
         n_selected = 0
         selected = []
 
-    if lives_remaining == 0:
-        break
+    if lives_remaining == 0 or groups_found == 3:
+        [clue.Update(disabled=True) for clue in clues]
 
 window.close()
