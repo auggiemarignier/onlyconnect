@@ -49,6 +49,15 @@ class Clue(sg.Button):
         return colours[i]
 
 
+def popup(title, message):
+    choice, _ = sg.Window(
+        title,
+        [[sg.Text(message)], [sg.Button("View solution", key="viewsol")]],
+        disable_close=True,
+    ).read(close=True)
+    return choice
+
+
 def load_clues(filename, group_colours=False, **kwargs):
     with open(filename) as file:
         data = load(file, Loader=Loader)
@@ -86,7 +95,6 @@ if __name__ == "__main__":
                 size=(75, 20),
                 key="progressbar",
             ),
-            sg.Button("View solution", key="viewsol", visible=False),
         ]
     )
 
@@ -99,6 +107,7 @@ if __name__ == "__main__":
     timer = 0
     interval = 100  # ms
     frozen = False
+    choice = 0
     while True:
         event, values = window.read(timeout=interval if not frozen else None)
         timer += interval
@@ -143,18 +152,19 @@ if __name__ == "__main__":
         if dead or solved or out_of_time:
             [clue.Update(disabled=True) for clue in clues]
             frozen = True
-            window["viewsol"].Update(visible=True)
 
         if dead:
-            sg.popup_ok("Out of lives - The wall has frozen")
+            choice = popup("FAILED!", "Out of lives - The wall has frozen")
 
         if solved:
-            sg.popup_ok("Congratualtions! You've solved the wall!")
+            choice = popup(
+                "CONGRATULATIONS!", "You've solved the wall!"
+            )
 
         if out_of_time:
-            sg.popup_ok("Out of time - The wall has frozen")
+            choice = popup("FAILED!", "Out of time - The wall has frozen")
 
-        if event == "viewsol":
+        if choice == "viewsol" or choice is None:
             window.Hide()
             solution_clues = load_clues(
                 clue_file, group_colours=True, disabled=True
