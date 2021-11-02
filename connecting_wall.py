@@ -1,4 +1,5 @@
 import PySimpleGUI as sg
+from random import shuffle
 
 
 class Clue(sg.Button):
@@ -30,32 +31,27 @@ class Clue(sg.Button):
         return colours[i]
 
 
-layout = [
-    [
-        Clue("A", "Group1"),
-        Clue("B", "Group1"),
-        Clue("C", "Group1"),
-        Clue("D", "Group1"),
-    ],
-    [
-        Clue("E", "Group2"),
-        Clue("F", "Group2"),
-        Clue("G", "Group2"),
-        Clue("H", "Group2"),
-    ],
-    [
-        Clue("I", "Group3"),
-        Clue("J", "Group3"),
-        Clue("K", "Group3"),
-        Clue("L", "Group3"),
-    ],
-    [
-        Clue("M", "Group4"),
-        Clue("N", "Group4"),
-        Clue("O", "Group4"),
-        Clue("P", "Group4"),
-    ],
+clues = [
+    Clue("A", "Group1"),
+    Clue("B", "Group1"),
+    Clue("C", "Group1"),
+    Clue("D", "Group1"),
+    Clue("E", "Group2"),
+    Clue("F", "Group2"),
+    Clue("G", "Group2"),
+    Clue("H", "Group2"),
+    Clue("I", "Group3"),
+    Clue("J", "Group3"),
+    Clue("K", "Group3"),
+    Clue("L", "Group3"),
+    Clue("M", "Group4"),
+    Clue("N", "Group4"),
+    Clue("O", "Group4"),
+    Clue("P", "Group4"),
 ]
+shuffle(clues)
+
+layout = [clues[i : i + 4] for i in range(0, len(clues), 4)]
 
 clue_strings = [clue.clue for sublist in layout for clue in sublist]
 
