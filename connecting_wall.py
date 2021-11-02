@@ -62,7 +62,7 @@ groups_found = 0
 lives_remaining = 3
 while True:
     event, values = window.read()
-    print(event)
+    print(event, end=": ")
     if event == sg.WIN_CLOSED:
         break
     elif event in clue_strings:
@@ -84,7 +84,7 @@ while True:
             for clue in selected:
                 clue.Update(disabled=True)
         else:
-            print("Reset")
+            print("Incorrect")
             for clue in selected:
                 clue.Update(button_color=Clue.default_colour())
                 clue.deactivate()
