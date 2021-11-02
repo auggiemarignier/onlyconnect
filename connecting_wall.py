@@ -5,7 +5,7 @@ import sys
 
 
 class Clue(sg.Button):
-    def __init__(self, clue="This is a clue", connection="A connection"):
+    def __init__(self, clue="This is a clue", connection="A connection", **kwargs):
         self.clue = clue
         self.connection = connection
         self.activated = False
@@ -15,11 +15,12 @@ class Clue(sg.Button):
             font=50,
             auto_size_button=False,
             button_color=Clue.default_colour(),
+            **kwargs
         )
 
     def activate(self, i):
         self.activated = True
-        self.Update(button_color=Clue.selection_colour(i))
+        self.Update(button_color=Clue.selection_colour(i + 1))
 
     def deactivate(self):
         self.activated = False
@@ -27,18 +28,23 @@ class Clue(sg.Button):
 
     @staticmethod
     def default_colour():
-        return ("white", "blue")
+        return Clue.selection_colour(0)
 
     @staticmethod
     def selection_colour(i):
-        colours = [("black", "yellow"), ("black", "green"), ("black", "red")]
+        colours = [
+            ("white", "blue"),
+            ("black", "yellow"),
+            ("black", "green"),
+            ("black", "red"),
+        ]
         return colours[i]
 
 
-def load_clues(filename):
+def load_clues(filename, **kwargs):
     with open(filename) as file:
         data = load(file, Loader=Loader)
-    clues = [Clue(value, group) for group in data.keys() for value in data[group]]
+    clues = [Clue(value, group, **kwargs) for group in data.keys() for value in data[group]]
     return clues
 
 
@@ -49,8 +55,8 @@ if __name__ == "__main__":
         clue_file = "clues.yml"
 
     clues = load_clues(clue_file)
-    shuffle(clues)
     clue_strings = [clue.clue for clue in clues]
+    shuffle(clues)
     time_limit = 3 * 60000  # milliseconds
 
     layout = [clues[i : i + 4] for i in range(0, len(clues), 4)]
@@ -91,7 +97,9 @@ if __name__ == "__main__":
                 selected.remove(window[event])
 
         if len(selected) == 4:
-            same_group = all(x.connection == selected[0].connection for x in selected[1:])
+            same_group = all(
+                x.connection == selected[0].connection for x in selected[1:]
+            )
             if same_group:
                 # rearrange wall
                 print("Group found!")
@@ -127,3 +135,18 @@ if __name__ == "__main__":
             sg.popup_ok("Out of time - The wall has frozen")
 
     window.close()
+
+    solution_clues = load_clues(clue_file, visible=False, disabled=True)  # annoyingly buttons can't be reused
+    solution_layout = [solution_clues[i : i + 4] for i in range(0, len(solution_clues), 4)]
+    solution_layout.append([sg.Button("View solutions", key="view")])
+    solution_window = sg.Window("Connecting Wall Solution", solution_layout, auto_size_text=True)
+    while True:
+        event, values = solution_window.read()  # need an event to be allowed to update the buttons
+        if event == sg.WIN_CLOSED:
+            break
+        if event == "view":
+            solution_window[event].Update(visible=False)
+        for i, clue in enumerate(solution_clues):
+            clue.Update(button_color=Clue.selection_colour(i // 4), visible=True)
+
+    solution_window.close()
