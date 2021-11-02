@@ -99,6 +99,8 @@ while True:
             groups_found += 1
             for clue in selected:
                 clue.Update(disabled=True)
+            if groups_found == 2:
+                print(f"{lives_remaining} lives remaining")
         else:
             print("Incorrect")
             for clue in selected:
