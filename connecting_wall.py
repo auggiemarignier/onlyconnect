@@ -19,10 +19,12 @@ class Clue(sg.Button):
             clue,
             enable_events=True,
             font=50,
-            auto_size_button=False,
+            size=(10, 6.25),
             button_color=group_colour
             if group_colour is not None
             else Clue.default_colour(),
+            expand_x=True,
+            expand_y=True,
             **kwargs,
         )
 
@@ -76,6 +78,7 @@ def load_clues(filename, group_colours=False, **kwargs):
 
 
 if __name__ == "__main__":
+    sg.theme("LightBlue5")
     try:
         clue_file = sys.argv[1]
     except IndexError:
@@ -92,7 +95,7 @@ if __name__ == "__main__":
             sg.ProgressBar(
                 time_limit,
                 orientation="h",
-                size=(75, 20),
+                size_px=(850, 20),
                 key="progressbar",
             ),
         ]
