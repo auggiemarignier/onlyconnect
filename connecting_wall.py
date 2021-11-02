@@ -1,6 +1,5 @@
 import PySimpleGUI as sg
 from random import shuffle
-import time
 
 
 class Clue(sg.Button):
@@ -16,11 +15,13 @@ class Clue(sg.Button):
             button_color=Clue.default_colour(),
         )
 
-    def activate(self):
+    def activate(self, i):
         self.activated = True
+        self.Update(button_color=Clue.selection_colour(i))
 
     def deactivate(self):
         self.activated = False
+        self.Update(button_color=Clue.default_colour())
 
     @staticmethod
     def default_colour():
@@ -51,11 +52,10 @@ clues = [
     Clue("P", "Group4"),
 ]
 shuffle(clues)
+clue_strings = [clue.clue for clue in clues]
+time_limit = 3 * 60000  # milliseconds
 
 layout = [clues[i : i + 4] for i in range(0, len(clues), 4)]
-clue_strings = [clue.clue for sublist in layout for clue in sublist]
-
-time_limit = 3 * 60000  # milliseconds
 layout.append(
     [
         sg.ProgressBar(
@@ -74,21 +74,21 @@ selected = []
 groups_found = 0
 lives_remaining = 3
 timer = 0
+interval = 100  # ms
 frozen = False
 while True:
-    event, values = window.read(timeout=100 if not frozen else None)  # 100ms
-    timer += 100  # counts every 10ms
+    event, values = window.read(timeout=interval if not frozen else None)
+    timer += interval
     progress_bar.UpdateBar(timer)
+
     if event == sg.WIN_CLOSED:
         break
     elif event in clue_strings:
         print(event, end=": ")
         if not window[event].activated:
-            window[event].Update(button_color=Clue.selection_colour(groups_found))
-            window[event].activate()
+            window[event].activate(groups_found)
             selected.append(window[event])
         else:
-            window[event].Update(button_color=Clue.default_colour())
             window[event].deactivate()
             selected.remove(window[event])
 
@@ -98,15 +98,12 @@ while True:
             # rearrange wall
             print("Group found!")
             groups_found += 1
-            for clue in selected:
-                clue.Update(disabled=True)
+            [clue.Update(disabled=True) for clue in selected]
             if groups_found == 2:
                 print(f"{lives_remaining} lives remaining")
         else:
             print("Incorrect")
-            for clue in selected:
-                clue.Update(button_color=Clue.default_colour())
-                clue.deactivate()
+            [clue.deactivate() for clue in selected]
             if groups_found == 2:
                 lives_remaining -= 1
                 print(
@@ -115,15 +112,17 @@ while True:
         n_selected = 0
         selected = []
 
+    dead = lives_remaining == 0
+    solved = groups_found == 3
     out_of_time = timer >= time_limit
-    if lives_remaining == 0 or groups_found == 3 or out_of_time:
+    if dead or solved or out_of_time:
         [clue.Update(disabled=True) for clue in clues]
         frozen = True
 
-    if lives_remaining == 0:
+    if dead:
         sg.popup_ok("Out of lives - The wall has frozen")
 
-    if groups_found == 3:
+    if solved:
         sg.popup_ok("Congratualtions! You've solved the wall!")
 
     if out_of_time:
