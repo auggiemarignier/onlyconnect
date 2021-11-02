@@ -5,7 +5,17 @@ class Clue(sg.Button):
     def __init__(self, clue="This is a clue"):
         self.clue = clue
         self.activated = False
-        super().__init__(clue, enable_events=True, font=50, auto_size_button=False)
+        super().__init__(
+            clue,
+            enable_events=True,
+            font=50,
+            auto_size_button=False,
+            button_color=Clue.default_colour(),
+        )
+
+    @staticmethod
+    def default_colour():
+        return ("white", "blue")
 
 
 layout = [
@@ -50,16 +60,13 @@ while True:
             window[event].Update(button_color=("black", "yellow"))
             window[event].activated = True
             n_selected += 1
-            if n_selected == 4:
-                selected = []
-                for sublist in layout:
-                    for clue in sublist:
-                        if clue.activated:
-                            selected.append(clue.clue)
-                print(selected)
         else:
-            window[event].Update(button_color=("red", "green"))
+            window[event].Update(button_color=Clue.default_colour())
             window[event].activated = False
             n_selected -= 1
+
+    if n_selected == 4:
+        selected = [clue.clue for sublist in layout for clue in sublist if clue.activated]
+        print(selected)
 
 window.close()
