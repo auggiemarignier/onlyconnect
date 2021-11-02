@@ -74,9 +74,10 @@ selected = []
 groups_found = 0
 lives_remaining = 3
 timer = 0
+frozen = False
 while True:
-    event, values = window.read(timeout=100)  # 100ms
-    timer += 100  # counts every 100ms
+    event, values = window.read(timeout=100 if not frozen else None)  # 100ms
+    timer += 100  # counts every 10ms
     progress_bar.UpdateBar(timer)
     if event == sg.WIN_CLOSED:
         break
@@ -117,6 +118,7 @@ while True:
     out_of_time = timer >= time_limit
     if lives_remaining == 0 or groups_found == 3 or out_of_time:
         [clue.Update(disabled=True) for clue in clues]
+        frozen = True
 
     if lives_remaining == 0:
         sg.popup_ok("Out of lives - The wall has frozen")
