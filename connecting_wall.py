@@ -59,6 +59,7 @@ window = sg.Window("Connecting Wall", layout, auto_size_text=True)
 
 selected = []
 groups_found = 0
+lives_remaining = 3
 while True:
     event, values = window.read()
     print(event)
@@ -87,7 +88,13 @@ while True:
             for clue in selected:
                 clue.Update(button_color=Clue.default_colour())
                 clue.deactivate()
+            if groups_found == 2:
+                lives_remaining -= 1
+                print(f"{lives_remaining} {'life' if lives_remaining == 1 else 'lives'} remaining")
         n_selected = 0
         selected = []
+
+    if lives_remaining == 0:
+        break
 
 window.close()
