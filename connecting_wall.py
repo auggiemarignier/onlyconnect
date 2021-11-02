@@ -5,7 +5,13 @@ import sys
 
 
 class Clue(sg.Button):
-    def __init__(self, clue="This is a clue", connection="A connection", **kwargs):
+    def __init__(
+        self,
+        clue="This is a clue",
+        connection="A connection",
+        group_colour=None,
+        **kwargs,
+    ):
         self.clue = clue
         self.connection = connection
         self.activated = False
@@ -14,8 +20,10 @@ class Clue(sg.Button):
             enable_events=True,
             font=50,
             auto_size_button=False,
-            button_color=Clue.default_colour(),
-            **kwargs
+            button_color=group_colour
+            if group_colour is not None
+            else Clue.default_colour(),
+            **kwargs,
         )
 
     def activate(self, i):
@@ -41,10 +49,20 @@ class Clue(sg.Button):
         return colours[i]
 
 
-def load_clues(filename, **kwargs):
+def load_clues(filename, group_colours=False, **kwargs):
     with open(filename) as file:
         data = load(file, Loader=Loader)
-    clues = [Clue(value, group, **kwargs) for group in data.keys() for value in data[group]]
+    clues = []
+    for i, group in enumerate(data.keys()):
+        for value in data[group]:
+            clues.append(
+                Clue(
+                    value,
+                    group,
+                    Clue.selection_colour(i) if group_colours else None,
+                    **kwargs,
+                )
+            )
     return clues
 
 
@@ -67,7 +85,8 @@ if __name__ == "__main__":
                 orientation="h",
                 size=(75, 20),
                 key="progressbar",
-            )
+            ),
+            sg.Button("View solution", key="viewsol", visible=False),
         ]
     )
 
@@ -124,6 +143,7 @@ if __name__ == "__main__":
         if dead or solved or out_of_time:
             [clue.Update(disabled=True) for clue in clues]
             frozen = True
+            window["viewsol"].Update(visible=True)
 
         if dead:
             sg.popup_ok("Out of lives - The wall has frozen")
@@ -134,19 +154,23 @@ if __name__ == "__main__":
         if out_of_time:
             sg.popup_ok("Out of time - The wall has frozen")
 
+        if event == "viewsol":
+            window.Hide()
+            solution_clues = load_clues(
+                clue_file, group_colours=True, disabled=True
+            )  # annoyingly buttons can't be reused
+            solution_layout = [
+                solution_clues[i : i + 4] for i in range(0, len(solution_clues), 4)
+            ]
+            solution_window = sg.Window(
+                "Connecting Wall Solution", solution_layout, auto_size_text=True
+            )
+            while True:
+                e, v = solution_window.read()
+                if e == sg.WIN_CLOSED:
+                    solution_window.close()
+                    window.close()
+                    break
+
     window.close()
-
-    solution_clues = load_clues(clue_file, visible=False, disabled=True)  # annoyingly buttons can't be reused
-    solution_layout = [solution_clues[i : i + 4] for i in range(0, len(solution_clues), 4)]
-    solution_layout.append([sg.Button("View solutions", key="view")])
-    solution_window = sg.Window("Connecting Wall Solution", solution_layout, auto_size_text=True)
-    while True:
-        event, values = solution_window.read()  # need an event to be allowed to update the buttons
-        if event == sg.WIN_CLOSED:
-            break
-        if event == "view":
-            solution_window[event].Update(visible=False)
-        for i, clue in enumerate(solution_clues):
-            clue.Update(button_color=Clue.selection_colour(i // 4), visible=True)
-
     solution_window.close()
