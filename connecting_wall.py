@@ -80,6 +80,8 @@ while True:
             # rearrange wall
             print("Group found!")
             groups_found += 1
+            for clue in selected:
+                clue.Update(disabled=True)
         else:
             print("Reset")
             for clue in selected:
