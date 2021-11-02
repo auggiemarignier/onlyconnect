@@ -183,4 +183,7 @@ if __name__ == "__main__":
                     break
 
     window.close()
-    solution_window.close()
+    try:
+        solution_window.close()
+    except NameError:  # undefined if X out of wall window
+        pass
