@@ -2,8 +2,9 @@ import PySimpleGUI as sg
 
 
 class Clue(sg.Button):
-    def __init__(self, clue="This is a clue"):
+    def __init__(self, clue="This is a clue", connection="A connection"):
         self.clue = clue
+        self.connection = connection
         self.activated = False
         super().__init__(
             clue,
@@ -13,35 +14,46 @@ class Clue(sg.Button):
             button_color=Clue.default_colour(),
         )
 
+    def activate(self):
+        self.activated = True
+
+    def deactivate(self):
+        self.activated = False
+
     @staticmethod
     def default_colour():
         return ("white", "blue")
 
+    @staticmethod
+    def selection_colour(i):
+        colours = [("black", "yellow"), ("black", "green"), ("black", "red")]
+        return colours[i]
+
 
 layout = [
     [
-        Clue("A"),
-        Clue("B"),
-        Clue("C"),
-        Clue("D"),
+        Clue("A", "Group1"),
+        Clue("B", "Group1"),
+        Clue("C", "Group1"),
+        Clue("D", "Group1"),
     ],
     [
-        Clue("E"),
-        Clue("F"),
-        Clue("G"),
-        Clue("H"),
+        Clue("E", "Group2"),
+        Clue("F", "Group2"),
+        Clue("G", "Group2"),
+        Clue("H", "Group2"),
     ],
     [
-        Clue("I"),
-        Clue("J"),
-        Clue("K"),
-        Clue("L"),
+        Clue("I", "Group3"),
+        Clue("J", "Group3"),
+        Clue("K", "Group3"),
+        Clue("L", "Group3"),
     ],
     [
-        Clue("M"),
-        Clue("N"),
-        Clue("O"),
-        Clue("P"),
+        Clue("M", "Group4"),
+        Clue("N", "Group4"),
+        Clue("O", "Group4"),
+        Clue("P", "Group4"),
     ],
 ]
 
@@ -49,7 +61,8 @@ clue_strings = [clue.clue for sublist in layout for clue in sublist]
 
 window = sg.Window("Connecting Wall", layout, auto_size_text=True)
 
-n_selected = 0
+selected = []
+groups_found = 0
 while True:
     event, values = window.read()
     print(event)
@@ -57,16 +70,26 @@ while True:
         break
     elif event in clue_strings:
         if not window[event].activated:
-            window[event].Update(button_color=("black", "yellow"))
-            window[event].activated = True
-            n_selected += 1
+            window[event].Update(button_color=Clue.selection_colour(groups_found))
+            window[event].activate()
+            selected.append(window[event])
         else:
             window[event].Update(button_color=Clue.default_colour())
-            window[event].activated = False
-            n_selected -= 1
+            window[event].deactivate()
+            selected.remove(window[event])
 
-    if n_selected == 4:
-        selected = [clue.clue for sublist in layout for clue in sublist if clue.activated]
-        print(selected)
+    if len(selected) == 4:
+        same_group = all(x.connection == selected[0].connection for x in selected[1:])
+        if same_group:
+            # rearrange wall
+            print("Group found!")
+            groups_found += 1
+        else:
+            print("Reset")
+            for clue in selected:
+                clue.Update(button_color=Clue.default_colour())
+                clue.deactivate()
+        n_selected = 0
+        selected = []
 
 window.close()
