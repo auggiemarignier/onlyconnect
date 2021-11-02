@@ -1,6 +1,7 @@
 import PySimpleGUI as sg
 from random import shuffle
 from yaml import load, Loader
+import sys
 
 
 class Clue(sg.Button):
@@ -41,7 +42,12 @@ def load_clues(filename):
     return clues
 
 
-clues = load_clues("clues.yml")
+try:
+    clue_file = sys.argv[1]
+except IndexError:
+    clue_file = "clues.yml"
+
+clues = load_clues(clue_file)
 shuffle(clues)
 clue_strings = [clue.clue for clue in clues]
 time_limit = 3 * 60000  # milliseconds

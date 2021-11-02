@@ -1,2 +1,4 @@
 .venv/
 .vscode/
+*.yml
+!clues.yml
