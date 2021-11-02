@@ -97,4 +97,10 @@ while True:
     if lives_remaining == 0 or groups_found == 3:
         [clue.Update(disabled=True) for clue in clues]
 
+    if lives_remaining == 0:
+        sg.popup_ok("Out of lives - The wall has frozen")
+
+    if groups_found == 3:
+        sg.popup_ok("Congratualtions! You've solved the wall!")
+
 window.close()
