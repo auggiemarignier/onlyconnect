@@ -51,7 +51,16 @@ class Clue(sg.Button):
         return colours[i]
 
 
-def popup(title, message):
+def start_popup(title, message):
+    choice, _ = sg.Window(
+        title,
+        [[sg.Text(message)], [sg.Button("Go!", key="go")]],
+        disable_close=True,
+    ).read(close=True)
+    return choice
+
+
+def end_popup(title, message):
     choice, _ = sg.Window(
         title,
         [[sg.Text(message)], [sg.Button("View solution", key="viewsol")]],
@@ -111,6 +120,8 @@ if __name__ == "__main__":
     interval = 100  # ms
     frozen = False
     choice = 0
+
+    start_popup("Ready?", "Click 'Go' when you're ready!")
     while True:
         event, values = window.read(timeout=interval if not frozen else None)
         timer += interval
@@ -132,7 +143,6 @@ if __name__ == "__main__":
                 x.connection == selected[0].connection for x in selected[1:]
             )
             if same_group:
-                # rearrange wall
                 print("Group found!")
                 groups_found += 1
                 [clue.Update(disabled=True) for clue in selected]
@@ -157,15 +167,15 @@ if __name__ == "__main__":
             frozen = True
 
         if dead:
-            choice = popup("FAILED!", "Out of lives - The wall has frozen")
+            choice = end_popup("FAILED!", "Out of lives - The wall has frozen")
 
         if solved:
-            choice = popup(
+            choice = end_popup(
                 "CONGRATULATIONS!", "You've solved the wall!"
             )
 
         if out_of_time:
-            choice = popup("FAILED!", "Out of time - The wall has frozen")
+            choice = end_popup("FAILED!", "Out of time - The wall has frozen")
 
         if choice == "viewsol" or choice is None:
             window.Hide()
