@@ -57,7 +57,10 @@ def start_popup(title, message):
         title,
         [
             [sg.Text(message, font=("Helvetica", 24))],
-            [sg.Button("Go!", key="go", font=("Helvetica", 24))],
+            [
+                sg.Button("Go!", key="go", font=("Helvetica", 24)),
+                sg.CloseButton("Cancel", key="cancel", font=("Helvetica", 24)),
+            ],
         ],
         disable_close=True,
     ).read(close=True)
@@ -67,7 +70,10 @@ def start_popup(title, message):
 def end_popup(title, message):
     choice, _ = sg.Window(
         title,
-        [[sg.Text(message)], [sg.Button("View solution", key="viewsol", font=("Helvetica", 24))]],
+        [
+            [sg.Text(message)],
+            [sg.Button("View solution", key="viewsol", font=("Helvetica", 24))],
+        ],
         disable_close=True,
     ).read(close=True)
     return choice
@@ -125,80 +131,81 @@ if __name__ == "__main__":
     frozen = False
     choice = 0
 
-    start_popup("Ready?", "Click 'Go' when you're ready!")
-    while True:
-        event, values = window.read(timeout=interval if not frozen else None)
-        timer += interval
-        progress_bar.UpdateBar(timer)
+    choice = start_popup("Ready?", "Click 'Go' when you're ready!")
+    if choice == "go":
+        while True:
+            event, values = window.read(timeout=interval if not frozen else None)
+            timer += interval
+            progress_bar.UpdateBar(timer)
 
-        if event == sg.WIN_CLOSED:
-            break
-        elif event in clue_strings:
-            print(event, end=": ")
-            if not window[event].activated:
-                window[event].activate(groups_found)
-                selected.append(window[event])
-            else:
-                window[event].deactivate()
-                selected.remove(window[event])
+            if event == sg.WIN_CLOSED:
+                break
+            elif event in clue_strings:
+                print(event, end=": ")
+                if not window[event].activated:
+                    window[event].activate(groups_found)
+                    selected.append(window[event])
+                else:
+                    window[event].deactivate()
+                    selected.remove(window[event])
 
-        if len(selected) == 4:
-            same_group = all(
-                x.connection == selected[0].connection for x in selected[1:]
-            )
-            if same_group:
-                print("Group found!")
-                groups_found += 1
-                [clue.Update(disabled=True) for clue in selected]
-                if groups_found == 2:
-                    print(f"{lives_remaining} lives remaining")
-            else:
-                print("Incorrect")
-                [clue.deactivate() for clue in selected]
-                if groups_found == 2:
-                    lives_remaining -= 1
-                    print(
-                        f"{lives_remaining} {'life' if lives_remaining == 1 else 'lives'} remaining"
-                    )
-            n_selected = 0
-            selected = []
+            if len(selected) == 4:
+                same_group = all(
+                    x.connection == selected[0].connection for x in selected[1:]
+                )
+                if same_group:
+                    print("Group found!")
+                    groups_found += 1
+                    [clue.Update(disabled=True) for clue in selected]
+                    if groups_found == 2:
+                        print(f"{lives_remaining} lives remaining")
+                else:
+                    print("Incorrect")
+                    [clue.deactivate() for clue in selected]
+                    if groups_found == 2:
+                        lives_remaining -= 1
+                        print(
+                            f"{lives_remaining} {'life' if lives_remaining == 1 else 'lives'} remaining"
+                        )
+                n_selected = 0
+                selected = []
 
-        dead = lives_remaining == 0
-        solved = groups_found == 3
-        out_of_time = timer >= time_limit
-        if dead or solved or out_of_time:
-            [clue.Update(disabled=True) for clue in clues]
-            frozen = True
+            dead = lives_remaining == 0
+            solved = groups_found == 3
+            out_of_time = timer >= time_limit
+            if dead or solved or out_of_time:
+                [clue.Update(disabled=True) for clue in clues]
+                frozen = True
 
-        if dead:
-            choice = end_popup("FAILED!", "Out of lives - The wall has frozen")
+            if dead:
+                choice = end_popup("FAILED!", "Out of lives - The wall has frozen")
 
-        if solved:
-            choice = end_popup("CONGRATULATIONS!", "You've solved the wall!")
+            if solved:
+                choice = end_popup("CONGRATULATIONS!", "You've solved the wall!")
 
-        if out_of_time:
-            choice = end_popup("FAILED!", "Out of time - The wall has frozen")
+            if out_of_time:
+                choice = end_popup("FAILED!", "Out of time - The wall has frozen")
 
-        if choice == "viewsol" or choice is None:
-            window.Hide()
-            solution_clues = load_clues(
-                clue_file, group_colours=True, disabled=True
-            )  # annoyingly buttons can't be reused
-            solution_layout = [
-                solution_clues[i : i + 4] for i in range(0, len(solution_clues), 4)
-            ]
-            solution_window = sg.Window(
-                "Connecting Wall Solution", solution_layout, auto_size_text=True
-            )
-            while True:
-                e, v = solution_window.read()
-                if e == sg.WIN_CLOSED:
-                    solution_window.close()
-                    window.close()
-                    break
+            if choice == "viewsol" or choice is None:
+                window.Hide()
+                solution_clues = load_clues(
+                    clue_file, group_colours=True, disabled=True
+                )  # annoyingly buttons can't be reused
+                solution_layout = [
+                    solution_clues[i : i + 4] for i in range(0, len(solution_clues), 4)
+                ]
+                solution_window = sg.Window(
+                    "Connecting Wall Solution", solution_layout, auto_size_text=True
+                )
+                while True:
+                    e, v = solution_window.read()
+                    if e == sg.WIN_CLOSED:
+                        solution_window.close()
+                        window.close()
+                        break
 
-    window.close()
-    try:
-        solution_window.close()
-    except NameError:  # undefined if X out of wall window
-        pass
+        window.close()
+        try:
+            solution_window.close()
+        except NameError:  # undefined if X out of wall window
+            pass
