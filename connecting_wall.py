@@ -18,8 +18,9 @@ class Clue(sg.Button):
         super().__init__(
             clue,
             enable_events=True,
-            font=50,
-            size=(10, 6.25),
+            font=("Helvetica", 24),
+            size=(15, 4),
+            auto_size_button=False,
             button_color=group_colour
             if group_colour is not None
             else Clue.default_colour(),
@@ -54,7 +55,10 @@ class Clue(sg.Button):
 def start_popup(title, message):
     choice, _ = sg.Window(
         title,
-        [[sg.Text(message)], [sg.Button("Go!", key="go")]],
+        [
+            [sg.Text(message, font=("Helvetica", 24))],
+            [sg.Button("Go!", key="go", font=("Helvetica", 24))],
+        ],
         disable_close=True,
     ).read(close=True)
     return choice
@@ -63,7 +67,7 @@ def start_popup(title, message):
 def end_popup(title, message):
     choice, _ = sg.Window(
         title,
-        [[sg.Text(message)], [sg.Button("View solution", key="viewsol")]],
+        [[sg.Text(message)], [sg.Button("View solution", key="viewsol", font=("Helvetica", 24))]],
         disable_close=True,
     ).read(close=True)
     return choice
@@ -170,9 +174,7 @@ if __name__ == "__main__":
             choice = end_popup("FAILED!", "Out of lives - The wall has frozen")
 
         if solved:
-            choice = end_popup(
-                "CONGRATULATIONS!", "You've solved the wall!"
-            )
+            choice = end_popup("CONGRATULATIONS!", "You've solved the wall!")
 
         if out_of_time:
             choice = end_popup("FAILED!", "Out of time - The wall has frozen")
