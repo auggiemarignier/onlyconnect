@@ -71,7 +71,7 @@ def end_popup(title, message):
     choice, _ = sg.Window(
         title,
         [
-            [sg.Text(message)],
+            [sg.Text(message, font=("Helvetica", 24))],
             [sg.Button("View solution", key="viewsol", font=("Helvetica", 24))],
         ],
         disable_close=True,
