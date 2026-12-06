@@ -67,28 +67,3 @@ export function initialiseScoreboard(teams, onAssignPoints) {
         scoreboard.appendChild(container);
     }
 }
-
-export function initialiseNavigationButtons(question) {
-    document.getElementById("revealClue").addEventListener(
-        "click",
-        () => {
-            revealNextClue(question);
-            displayQuestion(question);
-        }
-    );
-    document.getElementById("revealAnswer").addEventListener(
-        "click",
-        () => {
-            question.answerRevealed = true;
-            displayAnswer(question);
-        }
-    )
-    document.getElementById("reset").addEventListener(
-        "click",
-        () => {
-            resetQuestion(question);
-            displayQuestion(question);
-            displayAnswer(question);
-        }
-    );
-}
