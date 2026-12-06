@@ -20,8 +20,7 @@ function getVisibleClues(question) {
 }
 
 function awardPoints(team, question) {
-    if (question.pointsAssigned) {
-        console.log(`Points already awarded for question: ${question}`);
+    if (question.nCluesRevealed === 0) {
         return null;
     }
     team.score += pointsAvailable(question.nCluesRevealed);
@@ -56,6 +55,13 @@ function displayAnswer(question) {
     document.getElementById("answer").hidden = !question.answerRevealed;
 }
 
+function disableAssignPointsButtons(question) {
+    const buttons = document.querySelectorAll(".assignPointsButton");
+    for (const button of buttons) {
+        button.disabled = question.pointsAssigned;
+    }
+}
+
 function initialiseScoreboard(teams) {
     const scoreboard = document.getElementById("scoreboard");
 
@@ -72,6 +78,7 @@ function initialiseScoreboard(teams) {
         score.textContent = team.score;
 
         const button = document.createElement("button");
+        button.className = "assignPointsButton";
         button.id = `${teamID}AssignPoints`;
         button.textContent = "Assign Points"
         button.addEventListener(
@@ -79,12 +86,19 @@ function initialiseScoreboard(teams) {
             () => {
                 awardPoints(team, question);
                 displayScoreBoard(teams);
+                disableAssignPointsButtons(question);
             }
         )
 
         container.append(name, score, button);
         scoreboard.appendChild(container)
     }
+}
+
+function resetQuestion(question) {
+    question.nCluesRevealed = 0;
+    question.answerRevealed = false;
+    question.pointsAssigned = false;
 }
 
 console.log("Only Connect has started!");
@@ -126,8 +140,7 @@ document.getElementById("revealAnswer").addEventListener(
 document.getElementById("reset").addEventListener(
     "click",
     () => {
-        question.nCluesRevealed = 0;
-        question.answerRevealed = false;
+        resetQuestion(question);
         displayQuestion(question);
         displayAnswer(question);
     }
