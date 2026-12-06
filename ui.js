@@ -1,8 +1,6 @@
 import {
     getVisibleClues,
     pointsAvailable,
-    resetQuestion,
-    revealNextClue
 } from "./game.js";
 
 export function displayQuestion(question) {
@@ -38,6 +36,10 @@ export function disableAssignPointsButtons(question) {
     for (const button of buttons) {
         button.disabled = question.pointsAssigned;
     }
+}
+
+export function disableNextQuestionButton(questions, currentQuestionIdx) {
+    document.getElementById("next").disabled = currentQuestionIdx >= questions.length - 1;
 }
 
 export function initialiseScoreboard(teams, onAssignPoints) {

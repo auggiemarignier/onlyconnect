@@ -1,5 +1,6 @@
 import {
     awardPoints,
+    clearScores,
     resetQuestion,
     revealNextClue,
 } from "./game.js";
@@ -10,6 +11,7 @@ import {
     displayScoreBoard,
     initialiseScoreboard,
     disableAssignPointsButtons,
+    disableNextQuestionButton,
 } from "./ui.js"
 
 console.log("Only Connect has started!");
@@ -48,6 +50,14 @@ const questions = await loadQuestions();
 let questionIdx = 0;
 let question = createQuestion(questions[questionIdx]);
 
+function render() {
+    displayQuestion(question);
+    displayAnswer(question);
+    displayScoreBoard(teams);
+    disableAssignPointsButtons(question);
+    disableNextQuestionButton(questions, questionIdx);
+}
+
 document.getElementById("revealClue").addEventListener(
     "click",
     () => {
@@ -65,31 +75,24 @@ document.getElementById("revealAnswer").addEventListener(
 document.getElementById("reset").addEventListener(
     "click",
     () => {
-        resetQuestion(question);
-        displayQuestion(question);
-        displayAnswer(question);
+        clearScores(teams);
+        questionIdx = 0;
+        question = createQuestion(questions[questionIdx]);
+        render();
     }
 );
 document.getElementById("next").addEventListener(
     "click",
     () => {
         questionIdx += 1;
-        if (questionIdx >= questions.length) {
-            console.log("end of round");
-            questionIdx = 0;
-            return;
-        }
         question = createQuestion(questions[questionIdx]);
-        displayQuestion(question);
-        displayAnswer(question);
-        disableAssignPointsButtons(question);
+        render();
     }
 )
 
 initialiseScoreboard(teams, team => {
     awardPoints(team, question);
-    displayScoreBoard(teams);
-    disableAssignPointsButtons(question);
+    render();
 });
 
 displayQuestion(question);

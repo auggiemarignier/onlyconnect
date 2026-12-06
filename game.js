@@ -32,3 +32,9 @@ export function resetQuestion(question) {
     question.answerRevealed = false;
     question.pointsAssigned = false;
 }
+
+export function clearScores(teams) {
+    for (const [teamId, team] of Object.entries(teams)) {
+        team.score = 0;
+    }
+}
