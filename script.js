@@ -40,15 +40,11 @@ function displayQuestion(question) {
 
 }
 
-function displayScoreBoard(teamA, teamB) {
-    const scoreboard = document.getElementById("scoreboard");
-
-    document.getElementById("teamAName").textContent = teamA.name;
-    document.getElementById("teamAPoints").textContent = teamA.score;
-
-
-    document.getElementById("teamBName").textContent = teamB.name;
-    document.getElementById("teamBPoints").textContent = teamB.score;
+function displayScoreBoard(teams) {
+    for (const [teamID, team] of Object.entries(teams)) {
+        document.getElementById(`${teamID}Name`).textContent = team.name;
+        document.getElementById(`${teamID}Points`).textContent = team.score;
+    }
 }
 
 function displayAnswer(question) {
@@ -58,13 +54,15 @@ function displayAnswer(question) {
 
 console.log("Only Connect has started!");
 
-const teamA = {
-    name: "The Mathematicians",
-    score: 0
-}
-const teamB = {
-    name: "The Scientists",
-    score: 0
+const teams = {
+    teamA: {
+        name: "The Mathematicians",
+        score: 0
+    },
+    teamB: {
+        name: "The Scientists",
+        score: 0
+    }
 }
 
 const question = {
@@ -99,21 +97,16 @@ document.getElementById("reset").addEventListener(
         displayAnswer(question);
     }
 );
-document.getElementById("teamAAssignPoints").addEventListener(
-    "click",
-    () => {
-        awardPoints(teamA, question);
-        displayScoreBoard(teamA, teamB);
-    }
-);
-document.getElementById("teamBAssignPoints").addEventListener(
-    "click",
-    () => {
-        awardPoints(teamB, question);
-        displayScoreBoard(teamA, teamB);
-    }
-);
+for (const [teamID, team] of Object.entries(teams)) {
+    document.getElementById(`${teamID}AssignPoints`).addEventListener(
+        "click",
+        () => {
+            awardPoints(team, question);
+            displayScoreBoard(teams);
+        }
+    )
+}
 
 displayQuestion(question);
 displayAnswer(question);
-displayScoreBoard(teamA, teamB);
+displayScoreBoard(teams);
