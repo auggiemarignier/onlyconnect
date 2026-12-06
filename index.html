@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Only Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <h1>Only Connect</h1>
+    <h2>Round 1: Connections</h2>
+
+    <div id="clues">
+        <div class="clue">?</div>
+        <div class="clue">?</div>
+        <div class="clue">?</div>
+        <div class="clue">?</div>
+    </div>
+
+    <h3>Points Available</h3>
+    <p id="points"></p>
+    
+    <div id="answer" hidden>
+        <div class="connectionAnswer">
+            <h4>The Connection</h4>
+            <p id="connection"></p>
+        </div>
+    </div>
+
+    <button id="revealClue">Reveal Next Clue</button>
+    <button id="revealAnswer">Reveal Answer</button>
+    
+    <div id="scoreboard">
+        <div class="teamScore" id="teamAScore">
+            <h4 id="teamAName"></h4>
+            <p id="teamAPoints"></p>
+            <button id="teamAAssignPoints">Assign Points</button>
+        </div>
+        <div class="teamScore"  id="teamBScore">
+            <h4 id="teamBName"></h4>
+            <p id="teamBPoints"></p>
+            <button id="teamBAssignPoints">Assign Points</button>
+        </div>
+    </div>
+
+    <button id="reset">Reset Question</button>
+</body>
+</html>

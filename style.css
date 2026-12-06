@@ -1,0 +1,76 @@
+body {
+    background-color: navy;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+#clues {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.clue {
+    background-color: #294563;
+    color: #bcbcbc;
+    padding: 30px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.clue.revealed {
+    background-color: lightblue;
+    color: navy;
+}
+
+button {
+    border-radius: 30px;
+    padding: 5px;
+    background-color: grey;
+    color: #bcbcbc;
+    display: block;
+    width: 100%;
+}
+
+h1 {
+    text-align: center;
+}
+
+h2 {
+    text-align: center;
+}
+
+h3 {
+    text-align: center;
+}
+
+h4 {
+    text-align: center;
+}
+
+p {
+    text-align: center;
+}
+
+#scoreboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding-top: 30px;
+    padding-bottom: 30px;
+}
+
+.teamScore {
+    background-color: #294563;
+    color: #bcbcbc;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+#answer {
+    background-color: lightblue;
+    color: navy;
+    padding: 10px;
+    border-radius: 8px;
+    padding: 2%;
+}
