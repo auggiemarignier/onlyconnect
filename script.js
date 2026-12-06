@@ -22,13 +22,28 @@ const teams = {
     }
 }
 
-const question = {
-    clues: ["Mercury", "Venus", "Earth", "Mars"],
-    answer: "The terrestrial planets of the Solar System",
-    nCluesRevealed: 0,
-    answerRevealed: false,
-    pointsAssigned: false,
+async function loadQuestions() {
+    const response = await fetch("./data/connections.json");
+
+    if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+    }
+
+    return await response.json();
 }
+
+function createQuestion(questionData) {
+    return {
+        ...questionData,
+        nCluesRevealed: 0,
+        answerRevealed: false,
+        pointsAssigned: false,
+    }
+}
+
+const questions = await loadQuestions();
+let question_idx = 1;
+let question = createQuestion(questions[question_idx]);
 
 initialiseNavigationButtons(question);
 
