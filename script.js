@@ -20,6 +20,10 @@ function getVisibleClues(question) {
 }
 
 function awardPoints(team, question) {
+    if (question.pointsAssigned) {
+        console.log(`Points already awarded for question: ${question}`);
+        return null;
+    }
     team.score += pointsAvailable(question.nCluesRevealed);
     question.pointsAssigned = true;
 }
@@ -43,13 +47,44 @@ function displayQuestion(question) {
 function displayScoreBoard(teams) {
     for (const [teamID, team] of Object.entries(teams)) {
         document.getElementById(`${teamID}Name`).textContent = team.name;
-        document.getElementById(`${teamID}Points`).textContent = team.score;
+        document.getElementById(`${teamID}Score`).textContent = team.score;
     }
 }
 
 function displayAnswer(question) {
     document.getElementById("connection").textContent = question.answer;
     document.getElementById("answer").hidden = !question.answerRevealed;
+}
+
+function initialiseScoreboard(teams) {
+    const scoreboard = document.getElementById("scoreboard");
+
+    for (const [teamID, team] of Object.entries(teams)) {
+        const container = document.createElement("div");
+        container.classList.add("teamScore");
+
+        const name = document.createElement("h4");
+        name.id = `${teamID}Name`;
+        name.textContent = team.name;
+
+        const score = document.createElement("p");
+        score.id = `${teamID}Score`;
+        score.textContent = team.score;
+
+        const button = document.createElement("button");
+        button.id = `${teamID}AssignPoints`;
+        button.textContent = "Assign Points"
+        button.addEventListener(
+            "click",
+            () => {
+                awardPoints(team, question);
+                displayScoreBoard(teams);
+            }
+        )
+
+        container.append(name, score, button);
+        scoreboard.appendChild(container)
+    }
 }
 
 console.log("Only Connect has started!");
@@ -97,15 +132,8 @@ document.getElementById("reset").addEventListener(
         displayAnswer(question);
     }
 );
-for (const [teamID, team] of Object.entries(teams)) {
-    document.getElementById(`${teamID}AssignPoints`).addEventListener(
-        "click",
-        () => {
-            awardPoints(team, question);
-            displayScoreBoard(teams);
-        }
-    )
-}
+
+initialiseScoreboard(teams);
 
 displayQuestion(question);
 displayAnswer(question);
