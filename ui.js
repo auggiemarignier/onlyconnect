@@ -3,7 +3,28 @@ import {
     pointsAvailable,
 } from "./game.js";
 
+export function displayScreen(screen) {
+    document.getElementById("selectionScreen").hidden = screen !== "selection";
+
+    document.getElementById("questionScreen").hidden = screen !== "question";
+
+    document.getElementById("roundCompleteScreen").hidden = screen !== "roundComplete";
+}
+
+export function displaySelection(gameState) {
+    const hieroglyphs = document.querySelectorAll(".hieroglyph");
+    for (let i = 0; i < hieroglyphs.length; i++) {
+        const hieroglyph = hieroglyphs[i];
+        const played = gameState.playedQuestions.has(Number(hieroglyph.id));
+        hieroglyph.classList.toggle("played", played);
+        hieroglyph.disabled = played;
+    }
+}
+
 export function displayQuestion(question) {
+    if (!question) {
+        return;
+    }
     const clueDisplays = document.querySelectorAll(".clue");
     const clues = getVisibleClues(question);
     clues.forEach((clue, i) => {
@@ -27,19 +48,21 @@ export function displayScoreBoard(teams) {
 }
 
 export function displayAnswer(question) {
+    if (!question) {
+        return;
+    }
     document.getElementById("connection").textContent = question.answer;
     document.getElementById("answer").hidden = !question.answerRevealed;
 }
 
 export function disableAssignPointsButtons(question) {
+    if (!question) {
+        return;
+    }
     const buttons = document.querySelectorAll(".assignPointsButton");
     for (const button of buttons) {
         button.disabled = question.pointsAssigned;
     }
-}
-
-export function disableNextQuestionButton(questions, currentQuestionIdx) {
-    document.getElementById("next").disabled = currentQuestionIdx >= questions.length - 1;
 }
 
 export function initialiseScoreboard(teams, onAssignPoints) {
@@ -67,5 +90,24 @@ export function initialiseScoreboard(teams, onAssignPoints) {
 
         container.append(name, score, button);
         scoreboard.appendChild(container);
+    }
+}
+
+export function initialiseQuestionSelection(questions, onQuestionSelect) {
+    const questionSelector = document.getElementById("questionSelection");
+
+    for (const question of questions) {
+        const container = document.createElement("div");
+
+        const hieroglyph = document.createElement("button");
+        hieroglyph.className = "hieroglyph";
+        hieroglyph.id = question.id;
+        hieroglyph.textContent = question.hieroglyph;
+        hieroglyph.addEventListener("click", () => {
+            onQuestionSelect(question.id);
+        })
+
+        container.append(hieroglyph);
+        questionSelector.appendChild(container);
     }
 }

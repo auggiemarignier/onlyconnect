@@ -1,7 +1,6 @@
 import {
     awardPoints,
-    clearScores,
-    resetQuestion,
+    resetGameState,
     revealNextClue,
 } from "./game.js";
 
@@ -11,7 +10,9 @@ import {
     displayScoreBoard,
     initialiseScoreboard,
     disableAssignPointsButtons,
-    disableNextQuestionButton,
+    displayScreen,
+    initialiseQuestionSelection,
+    displaySelection,
 } from "./ui.js"
 
 console.log("Only Connect has started!");
@@ -47,54 +48,69 @@ function createQuestion(questionData) {
 }
 
 const questions = await loadQuestions();
-let questionIdx = 0;
-let question = createQuestion(questions[questionIdx]);
+
+const gameState = {
+    teams: teams,
+    questions: questions,
+    currentQuestion: null,
+    playedQuestions: new Set(),
+    activeTeam: "teamA",
+    screen: "selection"
+}
 
 function render() {
-    displayQuestion(question);
-    displayAnswer(question);
-    displayScoreBoard(teams);
-    disableAssignPointsButtons(question);
-    disableNextQuestionButton(questions, questionIdx);
+    displayScreen(gameState.screen);
+    displaySelection(gameState);
+    displayQuestion(gameState.currentQuestion);
+    displayAnswer(gameState.currentQuestion);
+    displayScoreBoard(gameState.teams);
+    disableAssignPointsButtons(gameState.currentQuestion);
 }
 
 document.getElementById("revealClue").addEventListener(
     "click",
     () => {
-        revealNextClue(question);
-        displayQuestion(question);
+        revealNextClue(gameState.currentQuestion);
+        displayQuestion(gameState.currentQuestion);
     }
 );
 document.getElementById("revealAnswer").addEventListener(
     "click",
     () => {
-        question.answerRevealed = true;
-        displayAnswer(question);
+        gameState.currentQuestion.answerRevealed = true;
+        displayAnswer(gameState.currentQuestion);
     }
 )
 document.getElementById("reset").addEventListener(
     "click",
     () => {
-        clearScores(teams);
-        questionIdx = 0;
-        question = createQuestion(questions[questionIdx]);
+        resetGameState(gameState);
         render();
     }
 );
 document.getElementById("next").addEventListener(
     "click",
     () => {
-        questionIdx += 1;
-        question = createQuestion(questions[questionIdx]);
+        gameState.playedQuestions.add(gameState.currentQuestion["id"]);
+        gameState.screen = "selection";
         render();
     }
 )
 
 initialiseScoreboard(teams, team => {
-    awardPoints(team, question);
+    awardPoints(team, gameState.currentQuestion);
     render();
 });
+initialiseQuestionSelection(gameState.questions, id => {
+    let idx = 0;
+    for (const [qIdx, question] of Object.entries(gameState.questions)) {
+        if (question.id === id) {
+            idx = qIdx;
+        }
+    }
+    gameState.currentQuestion = createQuestion(questions[idx]);
+    gameState.screen = "question";
+    render();
+})
 
-displayQuestion(question);
-displayAnswer(question);
-displayScoreBoard(teams);
+render();

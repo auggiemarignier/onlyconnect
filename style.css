@@ -4,10 +4,28 @@ body {
     font-family: Arial, sans-serif;
 }
 
+#questionSelection {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
 #clues {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
+    gap: 10px;
+}
+
+.hieroglyph {
+    background-color: lightblue;
+    color: navy;
+    padding: 30px;
+    border-radius: 8px;
+}
+
+.hieroglyph.played {
+    background-color: #294563;
+    color: #bcbcbc;
 }
 
 .clue {

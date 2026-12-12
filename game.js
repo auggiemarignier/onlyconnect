@@ -27,14 +27,29 @@ export function awardPoints(team, question) {
     question.pointsAssigned = true;
 }
 
-export function resetQuestion(question) {
+function resetQuestion(question) {
     question.nCluesRevealed = 0;
     question.answerRevealed = false;
     question.pointsAssigned = false;
 }
 
-export function clearScores(teams) {
+function resetQuestions(questions) {
+    for (const [qId, question] of Object.entries(questions)) {
+        resetQuestion(question);
+    }
+}
+
+function clearScores(teams) {
     for (const [teamId, team] of Object.entries(teams)) {
         team.score = 0;
     }
+}
+
+export function resetGameState(gameState) {
+    clearScores(gameState.teams);
+    resetQuestions(gameState.questions);
+    gameState.currentQuestion = null;
+    gameState.playedQuestions = new Set();
+    gameState.activeTeam = "teamA";
+    gameState.screen = "selection";
 }
