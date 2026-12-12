@@ -1,0 +1,144 @@
+{
+    "title": "Episode 1",
+    "rounds": [
+        {
+            "id": "connections",
+            "name": "Connections",
+            "questions": [
+                {
+                    "id": 1,
+                    "hieroglyph": "Two Reeds",
+                    "clues": [
+                        "Mercury",
+                        "Venus",
+                        "Earth",
+                        "Mars"
+                    ],
+                    "answer": "The terrestrial planets of the Solar System"
+                },
+                {
+                    "id": 2,
+                    "hieroglyph": "Lion",
+                    "clues": [
+                        "Diamond",
+                        "Graphite",
+                        "Graphene",
+                        "Buckminsterfullerene"
+                    ],
+                    "answer": "Allotropes of carbon"
+                },
+                {
+                    "id": 3,
+                    "hieroglyph": "Water",
+                    "clues": [
+                        "January",
+                        "March",
+                        "May",
+                        "July"
+                    ],
+                    "answer": "Months with 31 days"
+                },
+                {
+                    "id": 4,
+                    "hieroglyph": "Eye of Horus",
+                    "clues": [
+                        "Crust",
+                        "Mantle",
+                        "Outer Core",
+                        "Inner Core"
+                    ],
+                    "answer": "Layers of the Earth"
+                },
+                {
+                    "id": 5,
+                    "hieroglyph": "Horned Viper",
+                    "clues": [
+                        "Luke",
+                        "Leia",
+                        "Han",
+                        "Lando"
+                    ],
+                    "answer": "Characters from Empire Strikes Back"
+                },
+                {
+                    "id": 6,
+                    "hieroglyph": "Twisted Flax",
+                    "clues": [
+                        "Gibson",
+                        "Fender",
+                        "B. C. Rich",
+                        "Ibanez"
+                    ],
+                    "answer": "Guitar brands"
+                }
+            ]
+        },
+        {
+            "id": "sequences",
+            "name": "Sequences",
+            "questions": [
+                {
+                    "id": 1,
+                    "hieroglyph": "Two Reeds",
+                    "clues": [
+                        "Mercury",
+                        "Venus",
+                        "Earth"
+                    ],
+                    "answer": "Mars: terrestrial planets in order from the Sun"
+                },
+                {
+                    "id": 2,
+                    "hieroglyph": "Lion",
+                    "clues": [
+                        "2",
+                        "3",
+                        "5"
+                    ],
+                    "answer": "7: first prime numbers"
+                },
+                {
+                    "id": 3,
+                    "hieroglyph": "Water",
+                    "clues": [
+                        "January",
+                        "March",
+                        "May"
+                    ],
+                    "answer": "July: Months with 31 days"
+                },
+                {
+                    "id": 4,
+                    "hieroglyph": "Eye of Horus",
+                    "clues": [
+                        "Crust",
+                        "Mantle",
+                        "Outer Core"
+                    ],
+                    "answer": "Inner Core: Layers of the Earth outside-in"
+                },
+                {
+                    "id": 5,
+                    "hieroglyph": "Horned Viper",
+                    "clues": [
+                        "🟨",
+                        "🟩",
+                        "🟫"
+                    ],
+                    "answer": "🟦: Snooker balls"
+                },
+                {
+                    "id": 6,
+                    "hieroglyph": "Twisted Flax",
+                    "clues": [
+                        "Leeds",
+                        "Folkestone",
+                        "Southampton"
+                    ],
+                    "answer": "South Wales: Motorways from London clockwise around M25"
+                }
+            ]
+
+        }
+    ]
+}
