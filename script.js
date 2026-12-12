@@ -1,7 +1,9 @@
 import {
     awardPoints,
+    finishQuestion,
     resetGameState,
     revealNextClue,
+    selectQuestion,
 } from "./game.js";
 
 import {
@@ -38,15 +40,6 @@ async function loadQuestions() {
     return await response.json();
 }
 
-function createQuestion(questionData) {
-    return {
-        ...questionData,
-        nCluesRevealed: 0,
-        answerRevealed: false,
-        pointsAssigned: false,
-    }
-}
-
 const questions = await loadQuestions();
 
 const gameState = {
@@ -72,6 +65,7 @@ document.getElementById("revealClue").addEventListener(
     () => {
         revealNextClue(gameState.currentQuestion);
         displayQuestion(gameState.currentQuestion);
+        disableAssignPointsButtons(gameState.currentQuestion);
     }
 );
 document.getElementById("revealAnswer").addEventListener(
@@ -88,11 +82,10 @@ document.getElementById("reset").addEventListener(
         render();
     }
 );
-document.getElementById("next").addEventListener(
+document.getElementById("finishQuestion").addEventListener(
     "click",
     () => {
-        gameState.playedQuestions.add(gameState.currentQuestion["id"]);
-        gameState.screen = "selection";
+        finishQuestion(gameState)
         render();
     }
 )
@@ -102,14 +95,7 @@ initialiseScoreboard(teams, team => {
     render();
 });
 initialiseQuestionSelection(gameState.questions, id => {
-    let idx = 0;
-    for (const [qIdx, question] of Object.entries(gameState.questions)) {
-        if (question.id === id) {
-            idx = qIdx;
-        }
-    }
-    gameState.currentQuestion = createQuestion(questions[idx]);
-    gameState.screen = "question";
+    selectQuestion(gameState, id);
     render();
 })
 

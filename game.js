@@ -3,6 +3,12 @@ export function pointsAvailable(nCluesRevealed) {
     return pointsMapping[nCluesRevealed];
 }
 
+export function canAwardPoints(question) {
+    return question !== null
+        && question.nCluesRevealed > 0
+        && !question.pointsAssigned;
+}
+
 export function revealNextClue(question) {
     if (question.nCluesRevealed >= question.clues.length) {
         return null;
@@ -20,36 +26,62 @@ export function getVisibleClues(question) {
 }
 
 export function awardPoints(team, question) {
-    if (question.nCluesRevealed === 0) {
-        return null;
+    if (!canAwardPoints(question)) {
+        return;
     }
     team.score += pointsAvailable(question.nCluesRevealed);
     question.pointsAssigned = true;
 }
 
-function resetQuestion(question) {
-    question.nCluesRevealed = 0;
-    question.answerRevealed = false;
-    question.pointsAssigned = false;
-}
-
-function resetQuestions(questions) {
-    for (const [qId, question] of Object.entries(questions)) {
-        resetQuestion(question);
-    }
-}
-
 function clearScores(teams) {
-    for (const [teamId, team] of Object.entries(teams)) {
+    for (const team of Object.values(teams)) {
         team.score = 0;
     }
 }
 
 export function resetGameState(gameState) {
     clearScores(gameState.teams);
-    resetQuestions(gameState.questions);
     gameState.currentQuestion = null;
     gameState.playedQuestions = new Set();
     gameState.activeTeam = "teamA";
     gameState.screen = "selection";
+}
+
+function switchTeams(gameState) {
+    const teamIds = Object.keys(gameState.teams);
+    const currentIdx = teamIds.indexOf(gameState.activeTeam);
+    const nextIdx = (currentIdx + 1) % teamIds.length;
+
+    gameState.activeTeam = teamIds[nextIdx];
+}
+
+function createQuestion(questionData) {
+    return {
+        ...questionData,
+        nCluesRevealed: 0,
+        answerRevealed: false,
+        pointsAssigned: false,
+    }
+}
+
+export function finishQuestion(gameState) {
+    gameState.playedQuestions.add(gameState.currentQuestion["id"]);
+    gameState.screen = allQuestionsAsked(gameState) ? "roundComplete" : "selection";
+    switchTeams(gameState);
+    gameState.currentQuestion = null;
+}
+
+export function selectQuestion(gameState, id) {
+    const questionData = gameState.questions.find(q => q.id === id)
+
+    if (!questionData || gameState.playedQuestions.has(id)) {
+        return;
+    }
+
+    gameState.currentQuestion = createQuestion(questionData);
+    gameState.screen = "question";
+}
+
+function allQuestionsAsked(gameState) {
+    return gameState.questions.every((q) => gameState.playedQuestions.has(q.id));
 }

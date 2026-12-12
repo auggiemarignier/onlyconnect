@@ -13,6 +13,7 @@
     <h2>Round 1: Connections</h2>
 
     <section id="selectionScreen">
+        <p id="currentTeam"></p>
         <div id="questionSelection"></div>
     </section>
 
@@ -24,7 +25,6 @@
             <div class="clue">?</div>
         </div>
     
-        <h3>Points Available</h3>
         <p id="points"></p>
     
         <div id="answer" hidden>
@@ -34,8 +34,12 @@
             </div>
         </div>
     
-        <button id="revealClue">Reveal Next Clue</button>
-        <button id="revealAnswer">Reveal Answer</button>
+        
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+            <button id="revealClue">Reveal Next Clue</button>
+            <button id="revealAnswer">Reveal Answer</button>
+            <button id="finishQuestion">Finish Question</button>
+        </div>
     </section>
 
     <section id="roundCompleteScreen" hidden>
@@ -43,7 +47,6 @@
     </section>
     
     <div id="scoreboard"></div>
-    <button id="next">Next Question</button>
     <button id="reset">Reset Quiz</button>
 </body>
 

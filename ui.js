@@ -1,4 +1,5 @@
 import {
+    canAwardPoints,
     getVisibleClues,
     pointsAvailable,
 } from "./game.js";
@@ -12,6 +13,8 @@ export function displayScreen(screen) {
 }
 
 export function displaySelection(gameState) {
+    const teamDisplay = document.getElementById("currentTeam");
+    teamDisplay.textContent = `${gameState.teams[gameState.activeTeam].name}`;
     const hieroglyphs = document.querySelectorAll(".hieroglyph");
     for (let i = 0; i < hieroglyphs.length; i++) {
         const hieroglyph = hieroglyphs[i];
@@ -34,7 +37,7 @@ export function displayQuestion(question) {
 
     const pointsDisplay = document.getElementById("points");
     const points = pointsAvailable(question.nCluesRevealed);
-    pointsDisplay.textContent = `${points}`;
+    pointsDisplay.textContent = `${points} points available`;
 
     document.getElementById("revealClue").disabled = question.nCluesRevealed >= question.clues.length;
 
@@ -56,12 +59,9 @@ export function displayAnswer(question) {
 }
 
 export function disableAssignPointsButtons(question) {
-    if (!question) {
-        return;
-    }
     const buttons = document.querySelectorAll(".assignPointsButton");
     for (const button of buttons) {
-        button.disabled = question.pointsAssigned;
+        button.disabled = !canAwardPoints(question);
     }
 }
 
