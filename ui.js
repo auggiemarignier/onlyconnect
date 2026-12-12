@@ -2,7 +2,13 @@ import {
     canAwardPoints,
     getVisibleClues,
     pointsAvailable,
+    getCurrentRound,
 } from "./game.js";
+
+export function displayRoundHeader(gameState) {
+    const roundName = getCurrentRound(gameState).name 
+    document.getElementById("roundTitle").textContent = `${roundName} Round`;
+}
 
 export function displayScreen(screen) {
     document.getElementById("selectionScreen").hidden = screen !== "selection";

@@ -72,7 +72,8 @@ export function finishQuestion(gameState) {
 }
 
 export function selectQuestion(gameState, id) {
-    const questionData = gameState.questions.find(q => q.id === id)
+    const questions = getCurrentRound(gameState).questions
+    const questionData = questions.find(q => q.id === id)
 
     if (!questionData || gameState.playedQuestions.has(id)) {
         return;
@@ -83,5 +84,16 @@ export function selectQuestion(gameState, id) {
 }
 
 function allQuestionsAsked(gameState) {
-    return gameState.questions.every((q) => gameState.playedQuestions.has(q.id));
+    const questions = getCurrentRound(gameState).questions
+    return questions.every((q) => gameState.playedQuestions.has(q.id));
+}
+
+export function getCurrentRound(gameState) {
+    return gameState.episode.rounds[gameState.currentRoundIdx];
+}
+
+export function nextRound(gameState) {
+    gameState.currentRoundIdx += 1;
+    gameState.screen = "selection";
+    gameState.playedQuestions.clear();
 }

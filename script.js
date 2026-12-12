@@ -4,6 +4,8 @@ import {
     resetGameState,
     revealNextClue,
     selectQuestion,
+    getCurrentRound,
+    nextRound,
 } from "./game.js";
 
 import {
@@ -15,6 +17,7 @@ import {
     displayScreen,
     initialiseQuestionSelection,
     displaySelection,
+    displayRoundHeader,
 } from "./ui.js"
 
 console.log("Only Connect has started!");
@@ -30,8 +33,8 @@ const teams = {
     }
 }
 
-async function loadQuestions() {
-    const response = await fetch("./data/connections.json");
+async function loadEpisode() {
+    const response = await fetch("./data/episode.json");
 
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status}`);
@@ -40,11 +43,12 @@ async function loadQuestions() {
     return await response.json();
 }
 
-const questions = await loadQuestions();
+const episode = await loadEpisode();
 
 const gameState = {
     teams: teams,
-    questions: questions,
+    episode: episode,
+    currentRoundIdx: 0,
     currentQuestion: null,
     playedQuestions: new Set(),
     activeTeam: "teamA",
@@ -53,6 +57,7 @@ const gameState = {
 
 function render() {
     displayScreen(gameState.screen);
+    displayRoundHeader(gameState);
     displaySelection(gameState);
     displayQuestion(gameState.currentQuestion);
     displayAnswer(gameState.currentQuestion);
@@ -88,15 +93,22 @@ document.getElementById("finishQuestion").addEventListener(
         finishQuestion(gameState)
         render();
     }
+);
+document.getElementById("nextRound").addEventListener(
+    "click",
+    () => {
+        nextRound(gameState);
+        render();
+    }
 )
 
 initialiseScoreboard(teams, team => {
     awardPoints(team, gameState.currentQuestion);
     render();
 });
-initialiseQuestionSelection(gameState.questions, id => {
+initialiseQuestionSelection(getCurrentRound(gameState).questions, id => {
     selectQuestion(gameState, id);
     render();
-})
+});
 
 render();

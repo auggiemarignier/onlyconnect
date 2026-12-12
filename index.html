@@ -10,7 +10,7 @@
 
 <body>
     <h1>Only Connect</h1>
-    <h2>Round 1: Connections</h2>
+    <h2 id="roundTitle"></h2>
 
     <section id="selectionScreen">
         <p id="currentTeam"></p>
@@ -29,7 +29,6 @@
     
         <div id="answer" hidden>
             <div class="connectionAnswer">
-                <h4>The Connection</h4>
                 <p id="connection"></p>
             </div>
         </div>
@@ -44,6 +43,7 @@
 
     <section id="roundCompleteScreen" hidden>
         <h2>Round Complete</h2>
+        <button id="nextRound">Next Round</button>
     </section>
     
     <div id="scoreboard"></div>
