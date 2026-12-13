@@ -45,6 +45,7 @@ export function resetGameState(gameState) {
     gameState.playedQuestions = new Set();
     gameState.activeTeam = "teamA";
     gameState.screen = "selection";
+    gameState.currentRoundIdx = 0;
 }
 
 function switchTeams(gameState) {
@@ -93,7 +94,12 @@ export function getCurrentRound(gameState) {
 }
 
 export function nextRound(gameState) {
-    gameState.currentRoundIdx += 1;
-    gameState.screen = "selection";
-    gameState.playedQuestions.clear();
+    if (gameState.currentRoundIdx < gameState.episode.rounds.length - 1) {
+        gameState.currentRoundIdx += 1;
+        gameState.screen = "selection";
+        gameState.playedQuestions.clear();
+    }
+    else {
+        console.log("Game over");
+    }
 }

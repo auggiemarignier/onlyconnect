@@ -6,7 +6,7 @@ import {
 } from "./game.js";
 
 export function displayRoundHeader(gameState) {
-    const roundName = getCurrentRound(gameState).name 
+    const roundName = getCurrentRound(gameState).name
     document.getElementById("roundTitle").textContent = `${roundName} Round`;
 }
 
@@ -18,15 +18,30 @@ export function displayScreen(screen) {
     document.getElementById("roundCompleteScreen").hidden = screen !== "roundComplete";
 }
 
-export function displaySelection(gameState) {
+export function displaySelection(gameState, onQuestionSelect) {
+    const round = getCurrentRound(gameState);
+
     const teamDisplay = document.getElementById("currentTeam");
     teamDisplay.textContent = `${gameState.teams[gameState.activeTeam].name}`;
-    const hieroglyphs = document.querySelectorAll(".hieroglyph");
-    for (let i = 0; i < hieroglyphs.length; i++) {
-        const hieroglyph = hieroglyphs[i];
-        const played = gameState.playedQuestions.has(Number(hieroglyph.id));
-        hieroglyph.classList.toggle("played", played);
-        hieroglyph.disabled = played;
+
+    const questionSelector = document.getElementById("questionSelection");
+    questionSelector.replaceChildren();
+
+    for (const question of round.questions) {
+        const button = document.createElement("button");
+        button.className = "hieroglyph";
+        button.id = question.id;
+        button.textContent = question.hieroglyph;
+
+        const played = gameState.playedQuestions.has(Number(button.id));
+        button.classList.toggle("played", played);
+        button.disabled = played;
+
+        button.addEventListener("click", () => {
+            onQuestionSelect(question.id);
+        });
+
+        questionSelector.appendChild(button);
     }
 }
 
@@ -36,9 +51,9 @@ export function displayQuestion(question) {
     }
     const clueDisplays = document.querySelectorAll(".clue");
     const clues = getVisibleClues(question);
-    clues.forEach((clue, i) => {
-        clueDisplays[i].textContent = clue;
-        clueDisplays[i].classList.toggle("revealed", i < question.nCluesRevealed);
+    clueDisplays.forEach((element, i) => {
+        element.textContent = clues[i] ?? "?";
+        element.classList.toggle("revealed", i < question.nCluesRevealed);
     })
 
     const pointsDisplay = document.getElementById("points");
@@ -96,24 +111,5 @@ export function initialiseScoreboard(teams, onAssignPoints) {
 
         container.append(name, score, button);
         scoreboard.appendChild(container);
-    }
-}
-
-export function initialiseQuestionSelection(questions, onQuestionSelect) {
-    const questionSelector = document.getElementById("questionSelection");
-
-    for (const question of questions) {
-        const container = document.createElement("div");
-
-        const hieroglyph = document.createElement("button");
-        hieroglyph.className = "hieroglyph";
-        hieroglyph.id = question.id;
-        hieroglyph.textContent = question.hieroglyph;
-        hieroglyph.addEventListener("click", () => {
-            onQuestionSelect(question.id);
-        })
-
-        container.append(hieroglyph);
-        questionSelector.appendChild(container);
     }
 }

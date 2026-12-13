@@ -15,7 +15,6 @@ import {
     initialiseScoreboard,
     disableAssignPointsButtons,
     displayScreen,
-    initialiseQuestionSelection,
     displaySelection,
     displayRoundHeader,
 } from "./ui.js"
@@ -58,7 +57,10 @@ const gameState = {
 function render() {
     displayScreen(gameState.screen);
     displayRoundHeader(gameState);
-    displaySelection(gameState);
+    displaySelection(gameState, id => {
+        selectQuestion(gameState, id);
+        render();
+    });
     displayQuestion(gameState.currentQuestion);
     displayAnswer(gameState.currentQuestion);
     displayScoreBoard(gameState.teams);
@@ -104,10 +106,6 @@ document.getElementById("nextRound").addEventListener(
 
 initialiseScoreboard(teams, team => {
     awardPoints(team, gameState.currentQuestion);
-    render();
-});
-initialiseQuestionSelection(getCurrentRound(gameState).questions, id => {
-    selectQuestion(gameState, id);
     render();
 });
 
