@@ -138,7 +138,96 @@
                     "answer": "South Wales: Motorways from London clockwise around M25"
                 }
             ]
-
+        },
+        {
+            "id": "wall",
+            "name": "Connecting Wall",
+            "questions": [
+                {
+                    "id": 1,
+                    "hieroglyph": "Lion",
+                    "groups": [
+                        {
+                            "clues": [
+                                "Fender",
+                                "Gibson",
+                                "Ibanez",
+                                "B. C. Rich"
+                            ],
+                            "answer": "Guitar brands"
+                        },
+                        {
+                            "clues": [
+                                "Othello",
+                                "Macbeth",
+                                "Hamlet",
+                                "King Lear"
+                            ],
+                            "answer": "Shakespeare Title Characters"
+                        },
+                        {
+                            "clues": [
+                                "Cirrus",
+                                "Cumulus",
+                                "Nimbus",
+                                "Status"
+                            ],
+                            "answer": "Clouds"
+                        },
+                        {
+                            "clues": [
+                                "Mercury",
+                                "Venus",
+                                "Earth",
+                                "Mars"
+                            ],
+                            "answer": "Terrestrial Planets"
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "hieroglyph": "Water",
+                    "groups": [
+                        {
+                            "clues": [
+                                "Brisbane",
+                                "Sydney",
+                                "Melbourne",
+                                "Adelaide"
+                            ],
+                            "answer": "Australian State Capitals"
+                        },
+                        {
+                            "clues": [
+                                "Card",
+                                "Tree",
+                                "Song",
+                                "Eve"
+                            ],
+                            "answer": "Christmas ___"
+                        },
+                        {
+                            "clues": [
+                                "Radio",
+                                "Motor",
+                                "Machine",
+                                "Knob"
+                            ],
+                            "answer": "___head"
+                        },
+                        {
+                            "clues": [
+                                "Mythos",
+                                "Heroes",
+                                "Troy",
+                                "Odyssey"
+                            ],
+                            "answer": "Stephen Fry's Greek Mythology Series"
+                        }
+                    ]
+                }
+            ]
         }
     ]
 }
