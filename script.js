@@ -19,6 +19,15 @@ import {
     displayRoundHeader,
 } from "./ui.js"
 
+import {
+    handleClueSelection,
+    selectClue
+} from "./wall.js"
+
+import {
+    displayWall
+} from "./wallUI.js"
+
 console.log("Only Connect has started!");
 
 const teams = {
@@ -47,7 +56,7 @@ const episode = await loadEpisode();
 const gameState = {
     teams: teams,
     episode: episode,
-    currentRoundIdx: 0,
+    currentRoundIdx: 2,
     currentQuestion: null,
     playedQuestions: new Set(),
     activeTeam: "teamA",
@@ -57,13 +66,29 @@ const gameState = {
 function render() {
     displayScreen(gameState.screen);
     displayRoundHeader(gameState);
-    displaySelection(gameState, id => {
-        selectQuestion(gameState, id);
-        render();
-    });
-    displayQuestion(gameState.currentQuestion);
-    displayAnswer(gameState.currentQuestion);
     displayScoreBoard(gameState.teams);
+
+    switch (gameState.screen) {
+        case "selection":
+            displaySelection(gameState, id => {
+                selectQuestion(gameState, id);
+                render();
+            });
+            break;
+
+        case "question":
+            displayQuestion(gameState.currentQuestion);
+            displayAnswer(gameState.currentQuestion);
+            break;
+
+        case "wall":
+            displayWall(gameState.currentQuestion, id => {
+                selectClue(gameState.currentQuestion, id);
+                handleClueSelection(gameState.currentQuestion);
+                render();
+            });
+            break;
+    }
     disableAssignPointsButtons(gameState.currentQuestion);
 }
 
@@ -90,6 +115,13 @@ document.getElementById("reset").addEventListener(
     }
 );
 document.getElementById("finishQuestion").addEventListener(
+    "click",
+    () => {
+        finishQuestion(gameState)
+        render();
+    }
+);
+document.getElementById("finishWallQuestion").addEventListener(
     "click",
     () => {
         finishQuestion(gameState)

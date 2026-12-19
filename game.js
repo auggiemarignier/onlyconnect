@@ -1,3 +1,5 @@
+import { createWall } from "./wall.js";
+
 export function pointsAvailable(nCluesRevealed) {
     const pointsMapping = { 0: 0, 1: 5, 2: 3, 3: 2, 4: 1 };
     return pointsMapping[nCluesRevealed];
@@ -73,15 +75,23 @@ export function finishQuestion(gameState) {
 }
 
 export function selectQuestion(gameState, id) {
-    const questions = getCurrentRound(gameState).questions
+    const round = getCurrentRound(gameState)
+    const questions = round.questions
     const questionData = questions.find(q => q.id === id)
 
     if (!questionData || gameState.playedQuestions.has(id)) {
         return;
     }
 
-    gameState.currentQuestion = createQuestion(questionData);
-    gameState.screen = "question";
+    if ((round.id === "connections") || (round.id === "sequences")) {
+        gameState.currentQuestion = createQuestion(questionData);
+        gameState.screen = "question";
+    } else if (round.id === "wall") {
+        gameState.currentQuestion = createWall(questionData);
+        gameState.screen = "wall";
+    } else {
+        throw new Error(`Unsupported Round: ${round.id}`);
+    }
 }
 
 function allQuestionsAsked(gameState) {

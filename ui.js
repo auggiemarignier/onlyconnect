@@ -14,6 +14,8 @@ export function displayScreen(screen) {
     document.getElementById("selectionScreen").hidden = screen !== "selection";
 
     document.getElementById("questionScreen").hidden = screen !== "question";
+    
+    document.getElementById("wallScreen").hidden = screen !== "wall";
 
     document.getElementById("roundCompleteScreen").hidden = screen !== "roundComplete";
 }
