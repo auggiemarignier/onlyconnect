@@ -1,7 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { setsEqual, shuffle, createWall, selectClue, identifyMatchingGroup, isWallSolved, handleClueSelection } from "../wall.js";
+import {
+    setsEqual,
+    shuffle,
+    createWall,
+    selectClue,
+    identifyMatchingGroup,
+    isWallSolved,
+    handleClueSelection,
+    shouldFreezeWall,
+    calculateScore,
+    updatePhase,
+    getRemainingGroupIndices,
+} from "../wall.js";
 
 
 const wallData = {
@@ -151,7 +163,7 @@ test("Selecting a clue again removes it from selectedClues", () => {
     selectClue(wall, idx);
 
     assert.equal(wall.selectedClues.size, 0);
-    assert.ok(!wall.selectedClues.has(wall.clues[idx]));   
+    assert.ok(!wall.selectedClues.has(wall.clues[idx]));
 })
 
 test("Fewer than four selected clues does not solve a group", () => {
@@ -221,14 +233,14 @@ test("Correct selection removes exactly 4 clues", () => {
     }
 
     handleClueSelection(wall);
-    
+
     assert.equal(wall.clues.length, originalCluesLength - 4);
 });
 
 test("Clues from solved group not available for selection", () => {
     const wall = createWall(wallData);
     const groupChoice = 0
-    
+
     for (const clue of wallData.groups[groupChoice].clues) {
         const idx = wall.clues.indexOf(clue);
         selectClue(wall, idx);
@@ -279,6 +291,18 @@ test("A wall is solved when all groups are found", () => {
     assert.ok(isWallSolved(wall));
 });
 
+test("Last group is implicitly found when 3 groups found", () => {
+    const wall = createWall(wallData);
+    for (const group of wallData.groups.slice(-3)) {
+        for (const clue of group.clues) {
+            selectClue(wall, wall.clues.indexOf(clue));
+        }
+        handleClueSelection(wall);
+    }
+
+    assert.deepEqual(wall.solvedGroups, new Set([0, 1, 2, 3]))
+})
+
 test("An entire wall can be solved", () => {
     const wall = createWall(wallData);
 
@@ -293,4 +317,118 @@ test("An entire wall can be solved", () => {
     assert.equal(wall.clues.length, 0);
     assert.equal(wall.selectedClues.size, 0);
     assert.equal(wall.solvedGroups.size, 4);
+});
+
+test("3 lives remain when less than two groups have been solved", () => {
+    const wall = createWall(wallData);
+    assert.equal(wall.lives, 3);
+
+    wall.solvedGroups.add(0);
+    assert.equal(wall.lives, 3);
+
+    wall.solvedGroups.add(1);
+    assert.equal(wall.lives, 3);
+});
+
+test("Lives decrease when two groups solved and incorrect group selected", () => {
+    const wall = createWall(wallData);
+    for (const group of wall.groups.slice(0, 2)) {
+        for (const clue of group.clues) {
+            selectClue(wall, wall.clues.indexOf(clue));
+        }
+        handleClueSelection(wall);
+    }
+
+    for (const livesRemaining of [2, 1]) {
+        // select two clues from each of the remaining groups to ensure incorrect selection
+        for (const group of wall.groups.slice(2)) {
+            for (const clue of group.clues.slice(0, 2)) {
+                selectClue(wall, wall.clues.indexOf(clue));
+            }
+            handleClueSelection(wall);
+        }
+        assert.equal(wall.lives, livesRemaining);
+    }
+});
+
+test("Wall freezes when lives run out", () => {
+    const wall = createWall(wallData);
+    wall.lives = 0;
+    updatePhase(wall);
+    assert.equal(wall.phase, "frozen");
+});
+
+test("Wall freezes when time runs out", () => {
+    const wall = createWall(wallData);
+    wall.timeRemaining = 0;
+    updatePhase(wall);
+    assert.equal(wall.phase, "frozen");
+});
+
+test("Wall freezes when solved", () => {
+    const wall = createWall(wallData);
+
+    // solve the wall
+    for (const group of wallData.groups) {
+        for (const clue of group.clues) {
+            selectClue(wall, wall.clues.indexOf(clue));
+        }
+        handleClueSelection(wall);
+    }
+
+    assert.equal(wall.phase, "frozen");
+});
+
+test("Clue selection does nothing when wall is frozen", () => {
+    const wall = createWall(wallData);
+    wall.phase = "frozen";
+
+    selectClue(wall, 0);
+    assert.equal(wall.selectedClues.size, 0);
+});
+
+test("Clue selection handling ignored when wall is frozen", () => {
+    const wall = createWall(wallData);
+    wall.phase = "frozen";
+
+    handleClueSelection(wall);
+    assert.equal(wall.solvedGroups.size, 0);
+});
+
+test("Score calculation", () => {
+    assert.equal(calculateScore(0, 0), 0);
+    assert.equal(calculateScore(0, 1), 1);
+    assert.equal(calculateScore(0, 2), 2);
+    assert.equal(calculateScore(0, 3), 3);
+    assert.equal(calculateScore(0, 4), 4);
+    assert.equal(calculateScore(1, 0), 1);
+    assert.equal(calculateScore(1, 1), 2);
+    assert.equal(calculateScore(1, 2), 3);
+    assert.equal(calculateScore(1, 3), 4);
+    assert.equal(calculateScore(1, 4), 5);
+    assert.equal(calculateScore(2, 0), 2);
+    assert.equal(calculateScore(2, 1), 3);
+    assert.equal(calculateScore(2, 2), 4);
+    assert.equal(calculateScore(2, 3), 5);
+    assert.equal(calculateScore(2, 4), 6);
+    assert.equal(calculateScore(3, 0), 3);
+    assert.equal(calculateScore(3, 1), 4);
+    assert.equal(calculateScore(3, 2), 5);
+    assert.equal(calculateScore(3, 3), 6);
+    assert.equal(calculateScore(3, 4), 7);
+    assert.equal(calculateScore(4, 0), 4);
+    assert.equal(calculateScore(4, 1), 5);
+    assert.equal(calculateScore(4, 2), 6);
+    assert.equal(calculateScore(4, 3), 7);
+    assert.equal(calculateScore(4, 4), 10);
+});
+
+test("Get remaining group indices", () => {
+    const wall = createWall(wallData);
+
+    for (const clue of wallData.groups[1].clues) {
+        selectClue(wall, wall.clues.indexOf(clue));
+    }
+    handleClueSelection(wall);
+    assert.deepEqual(getRemainingGroupIndices(wall), [0, 2, 3])
 });
