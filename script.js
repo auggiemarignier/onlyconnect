@@ -22,7 +22,8 @@ import {
 import {
     handleClueSelection,
     startWallConnectionsPhase,
-    selectClue
+    selectClue,
+    assessConnection
 } from "./wall.js"
 
 import {
@@ -91,7 +92,7 @@ function render() {
             });
             break;
     }
-    disableAssignPointsButtons(gameState.currentQuestion);
+    disableAssignPointsButtons(gameState.currentQuestion, getCurrentRound(gameState).id);
 }
 
 document.getElementById("revealClue").addEventListener(
@@ -99,7 +100,7 @@ document.getElementById("revealClue").addEventListener(
     () => {
         revealNextClue(gameState.currentQuestion);
         displayQuestion(gameState.currentQuestion);
-        disableAssignPointsButtons(gameState.currentQuestion);
+        disableAssignPointsButtons(gameState.currentQuestion, getCurrentRound(gameState).id);
     }
 );
 document.getElementById("revealAnswer").addEventListener(
@@ -149,11 +150,29 @@ document.getElementById("revealWallConnection").addEventListener(
     "click",
     () => {
         revealNextAnswer(gameState.currentQuestion);
+    }
+);
+document.getElementById("correctWallConnection").addEventListener(
+    "click",
+    () => {
+        assessConnection(gameState.currentQuestion, true);
+        document.getElementById("wallConnectionAnswer").hidden = true;
+        document.getElementById("revealWallConnection").hidden = false
         render();
     }
-)
+);
+document.getElementById("incorrectWallConnection").addEventListener(
+    "click",
+    () => {
+        assessConnection(gameState.currentQuestion, false);
+        document.getElementById("wallConnectionAnswer").hidden = true;
+        document.getElementById("revealWallConnection").hidden = false
+        render();
+    }
+);
+
 initialiseScoreboard(teams, team => {
-    awardPoints(team, gameState.currentQuestion);
+    awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
     render();
 });
 

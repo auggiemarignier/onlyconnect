@@ -14,6 +14,7 @@ import {
     updatePhase,
     getRemainingGroupIndices,
     getVisibleGroups,
+    assessConnection,
 } from "../wall.js";
 
 
@@ -452,3 +453,36 @@ test("Visible groups in connections phase have solved groups in order", () => {
 
     assert.deepEqual(getVisibleGroups(wall), [2, 1, 0, 3]);
 })
+
+test("Correct assessment bumps counters", () => {
+    const wall = createWall(wallData);
+    wall.phase = "connections";
+    assessConnection(wall, true);
+
+    assert.equal(wall.connectionsFound, 1);
+    assert.equal(wall.nRevealed, 1);
+});
+
+test("Incorrect assessment only bumps revealed counter", () => {
+    const wall = createWall(wallData);
+    wall.phase = "connections";
+    assessConnection(wall, false);
+
+    assert.equal(wall.connectionsFound, 0);
+    assert.equal(wall.nRevealed, 1);
+});
+
+test("Phase changes after 4 assessments", () => {
+    const wall = createWall(wallData);
+    wall.phase = "connections";
+    
+    assessConnection(wall, true);
+    assessConnection(wall, true);
+    assessConnection(wall, false);
+    assessConnection(wall, true);
+
+    assert.equal(wall.connectionsFound, 3);
+    assert.equal(wall.nRevealed, 4);
+
+    assert.equal(wall.phase, "complete");
+});

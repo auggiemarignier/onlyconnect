@@ -90,13 +90,11 @@ export function revealNextAnswer(wall) {
     if (wall.phase !== "connections") {
         return;
     }
-    if (wall.nRevealed >= wall.groups.length) {
-        wall.phase = "complete";
-        return;
-    }
     
-    const groupInds = getVisibleGroups(wall);
+    document.getElementById("revealWallConnection").hidden = true;
     document.getElementById("wallConnectionAnswer").hidden = false;
-    document.getElementById("wallConnection").textContent = `${wall.groups[groupInds[wall.nRevealed]].answer}`;
+    const groupInds = getVisibleGroups(wall);
+    const answer = wall.groups[groupInds[wall.nRevealed]].answer
+    document.getElementById("wallConnection").textContent = `${answer}`;
 
 }

@@ -81,10 +81,13 @@ export function displayAnswer(question) {
     document.getElementById("answer").hidden = !question.answerRevealed;
 }
 
-export function disableAssignPointsButtons(question) {
+export function disableAssignPointsButtons(question, roundId) {
+    if (!question) {
+        return;
+    }
     const buttons = document.querySelectorAll(".assignPointsButton");
     for (const button of buttons) {
-        button.disabled = !canAwardPoints(question);
+        button.disabled = !canAwardPoints(question, roundId);
     }
 }
 

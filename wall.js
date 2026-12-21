@@ -22,6 +22,8 @@ function createWall(wallData) {
         timeRemaining: 180,
         phase: "solving",
         nRevealed: 0,
+        connectionsFound: 0,
+        pointsAssigned: false
     };
 }
 
@@ -143,6 +145,25 @@ function startWallConnectionsPhase(wall) {
     wall.phase = "connections";
 }
 
+function assessConnection(wall, isCorrect) {
+    if (wall.phase !== "connections") {
+        return;
+    }
+
+    if (isCorrect) {
+        wall.connectionsFound++;
+    }
+    wall.nRevealed++;
+
+    if (wall.nRevealed >= wall.groups.length) {
+        wall.phase = "complete";
+    }
+}
+
+function getWallPoints(wall) {
+    return calculateScore(wall.solvedGroups.size, wall.connectionsFound);
+}
+
 
 export {
     shuffle,
@@ -159,5 +180,7 @@ export {
     updatePhase,
     getRemainingGroupIndices,
     getVisibleGroups,
-    startWallConnectionsPhase
+    startWallConnectionsPhase,
+    assessConnection,
+    getWallPoints,
 };

@@ -1,14 +1,23 @@
-import { createWall } from "./wall.js";
+import { createWall, getWallPoints } from "./wall.js";
 
 export function pointsAvailable(nCluesRevealed) {
     const pointsMapping = { 0: 0, 1: 5, 2: 3, 3: 2, 4: 1 };
     return pointsMapping[nCluesRevealed];
 }
 
-export function canAwardPoints(question) {
-    return question !== null
-        && question.nCluesRevealed > 0
-        && !question.pointsAssigned;
+export function canAwardPoints(question, roundId) {
+    switch (roundId) {
+        case "connections":
+        case "sequences":
+            return question !== null
+                && question.nCluesRevealed > 0
+                && !question.pointsAssigned;
+        case "wall":
+            return question.phase == "complete"
+                && !question.pointsAssigned;
+        default:
+            return false;
+    }
 }
 
 export function revealNextClue(question) {
@@ -27,11 +36,25 @@ export function getVisibleClues(question) {
     )
 }
 
-export function awardPoints(team, question) {
-    if (!canAwardPoints(question)) {
+function getQuestionScore(question, roundId) {
+    switch (roundId) {
+        case "connections":
+        case "sequences":
+            return pointsAvailable(question.nCluesRevealed);
+        case "wall":
+            return getWallPoints(question);
+
+        default:
+            throw new Error(`Unsupported Round: ${roundId}.`)
+    }
+}
+
+export function awardPoints(team, question, roundId) {
+
+    if (!canAwardPoints(question, roundId)) {
         return;
     }
-    team.score += pointsAvailable(question.nCluesRevealed);
+    team.score += getQuestionScore(question, roundId);
     question.pointsAssigned = true;
 }
 
