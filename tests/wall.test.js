@@ -13,6 +13,7 @@ import {
     calculateScore,
     updatePhase,
     getRemainingGroupIndices,
+    getVisibleGroups,
 } from "../wall.js";
 
 
@@ -432,3 +433,22 @@ test("Get remaining group indices", () => {
     handleClueSelection(wall);
     assert.deepEqual(getRemainingGroupIndices(wall), [0, 2, 3])
 });
+
+test("Visible groups in solving phase are only those solved so far", () => {
+    const wall = createWall(wallData);
+
+    wall.solvedGroups.add(2);
+    wall.solvedGroups.add(1);
+
+    assert.deepEqual(getVisibleGroups(wall), [2, 1,]);
+})
+
+test("Visible groups in connections phase have solved groups in order", () => {
+    const wall = createWall(wallData);
+    wall.phase = "connections";
+
+    wall.solvedGroups.add(2);
+    wall.solvedGroups.add(1);
+
+    assert.deepEqual(getVisibleGroups(wall), [2, 1, 0, 3]);
+})

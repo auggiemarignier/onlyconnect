@@ -27,10 +27,8 @@
 
         <p id="points"></p>
 
-        <div id="answer" hidden>
-            <div class="connectionAnswer">
-                <p id="connection"></p>
-            </div>
+        <div class="answer" hidden>
+            <p id="connection"></p>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
@@ -42,8 +40,19 @@
 
     <section id="wallScreen" hidden>
         <div id="wall"></div>
-        <p id="wallMessage">sdfadsf</p>
-        <button id="finishWallQuestion">Finish Question</button>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+            <p id="lives"></p>
+            <p id="wallMessage"></p>
+            <p id="time"></p>
+        </div>
+        <div id="wallConnectionAnswer" class="answer" hidden>
+            <p id="wallConnection"></p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+            <button id="solveWall" hidden>Solve Wall</button>
+            <button id="revealWallConnection" hidden>Reveal Answer</button>
+            <button id="finishWallQuestion" hidden>Finish Question</button>
+        </div>
     </section>
 
     <section id="roundCompleteScreen" hidden>

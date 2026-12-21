@@ -21,6 +21,7 @@ function createWall(wallData) {
         lives: 3,
         timeRemaining: 180,
         phase: "solving",
+        nRevealed: 0,
     };
 }
 
@@ -123,6 +124,25 @@ function getRemainingGroupIndices(wall) {
     return wall.groups.map((_, i) => i).filter(i => !wall.solvedGroups.has(i));
 }
 
+function getVisibleGroups(wall) {
+    if (wall.phase === "connections" || wall.phase === "complete") {
+        return [
+            ...wall.solvedGroups,
+            ...getRemainingGroupIndices(wall)
+        ];
+    }
+
+    return [...wall.solvedGroups];
+}
+
+function startWallConnectionsPhase(wall) {
+    if (wall.phase !== "frozen") {
+        return;
+    }
+
+    wall.phase = "connections";
+}
+
 
 export {
     shuffle,
@@ -137,5 +157,7 @@ export {
     shouldFreezeWall,
     calculateScore,
     updatePhase,
-    getRemainingGroupIndices
+    getRemainingGroupIndices,
+    getVisibleGroups,
+    startWallConnectionsPhase
 };

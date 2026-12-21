@@ -26,7 +26,7 @@ export function startCountdown(duration, onTick, onExpire, display) {
     return () => clearInterval(timerId);
 }
 
-function formatTime(timeInSeconds) {
+export function formatTime(timeInSeconds) {
     const minutes = Math.floor(timeInSeconds / 60);
     const seconds = timeInSeconds % 60;
     return `${minutes}:${seconds}`

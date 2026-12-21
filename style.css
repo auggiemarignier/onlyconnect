@@ -85,7 +85,7 @@ p {
     border-radius: 8px;
 }
 
-#answer {
+.answer {
     background-color: lightblue;
     color: navy;
     padding: 10px;
@@ -114,4 +114,8 @@ p {
 
 .wallTile.solved {
     cursor: default;
+}
+
+[hidden] {
+    display: none !important;
 }

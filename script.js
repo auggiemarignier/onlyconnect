@@ -21,11 +21,13 @@ import {
 
 import {
     handleClueSelection,
+    startWallConnectionsPhase,
     selectClue
 } from "./wall.js"
 
 import {
-    displayWall
+    displayWall,
+    revealNextAnswer
 } from "./wallUI.js"
 
 console.log("Only Connect has started!");
@@ -134,8 +136,22 @@ document.getElementById("nextRound").addEventListener(
         nextRound(gameState);
         render();
     }
+);
+document.getElementById("solveWall").addEventListener(
+    "click",
+    () => {
+        startWallConnectionsPhase(gameState.currentQuestion);
+        render();
+    }
 )
 
+document.getElementById("revealWallConnection").addEventListener(
+    "click",
+    () => {
+        revealNextAnswer(gameState.currentQuestion);
+        render();
+    }
+)
 initialiseScoreboard(teams, team => {
     awardPoints(team, gameState.currentQuestion);
     render();
