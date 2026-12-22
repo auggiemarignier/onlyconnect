@@ -1,53 +1,101 @@
+:root {
+    --background: #071b36;
+    --surface: #102d4a;
+    --tile-hidden: #183b60;
+    --tile-revealed: #b7d5ee;
+    --text-primary: #ffffff;
+    --text-secondary: #a4bbd3;
+    --accent: #779dbd;
+
+    --radius: 8px;
+    --gap: 12px;
+
+    --tile-font-size: 1.25rem
+}
+
 body {
-    background-color: navy;
-    color: white;
+    background-color: var(--background);
+    color: var(--text-primary);
     font-family: Arial, sans-serif;
 }
 
 #questionSelection {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
+    gap: var(--gap);
 }
 
 #clues {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: var(--gap);
 }
 
 .hieroglyph {
-    background-color: lightblue;
-    color: navy;
+    background: linear-gradient(
+        180deg,
+        #d5e8f8,
+        var(--tile-revealed)
+    );
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    color: var(--background);
     padding: 30px;
-    border-radius: 8px;
+    border-radius: var(--radius);
+    font-size: var(--tile-font-size);
 }
 
 .hieroglyph.played {
-    background-color: #294563;
-    color: #bcbcbc;
+    background: var(--tile-hidden);
+    color: var(--text-secondary);
 }
 
 .clue {
-    background-color: #294563;
-    color: #bcbcbc;
-    padding: 30px;
-    text-align: center;
-    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    padding: 24px;
+    background-color: var(--tile-hidden);
+    color: var(--text-secondary);
+    border-radius: var(--radius);
+    border: 2px solid var(--accent);
+    font-size: var(--tile-font-size);
 }
 
 .clue.revealed {
-    background-color: lightblue;
-    color: navy;
+    background: linear-gradient(
+        180deg,
+        #d5e8f8,
+        var(--tile-revealed)
+    );
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    color: var(--background);
 }
 
 button {
-    border-radius: 30px;
-    padding: 5px;
-    background-color: grey;
-    color: #bcbcbc;
-    display: block;
-    width: 100%;
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    font: inherit;
+    cursor: pointer;
+    transition: 
+        background-color 150ms ease,
+        transform 150ms ease;
+}
+
+button:hover:not(:disabled) {
+    background-color: var(--tile-hidden);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.45;
 }
 
 h1 {
@@ -79,43 +127,40 @@ p {
 }
 
 .teamScore {
-    background-color: #294563;
-    color: #bcbcbc;
+    background-color: var(--tile-hidden);
+    color: var(--text-secondary);
     padding: 10px;
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 .answer {
-    background-color: lightblue;
-    color: navy;
-    padding: 10px;
-    border-radius: 8px;
-    padding: 2%;
+    background-color: var(--tile-revealed);
+    color: var(--background);
+    padding: 30px;
+    border-radius: var(--radius);
 }
 
 #wall {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px
+    gap: 6px
 }
 
 .wallTile {
-    background-color: lightblue;
-    color: navy;
-    padding: 20px;
-    border-radius: 8px;
-    text-align: center;
-    cursor: pointer;
+    min-height: 90px;
+    padding: 12px;
+    font-size: clamp(0.85rem, 1.8vw, 1.3rem);
+    background-color: var(--tile-hidden);
+    color: var(--text-primary);
 }
 
 .wallTile.selected {
-    background-color: white;
+    background-color: var(--tile-revealed);
+    color: var(--background)
 }
 
 .wallTile.solved {
     cursor: default;
-}
-
-[hidden] {
-    display: none !important;
+    border: 0;
+    opacity: 1;
 }
