@@ -38,7 +38,6 @@ export function createMissingVowels(roundData) {
         categoryIdx: 0,
         phraseIdx: 0,
         currentClue: processPhrase(firstPhrase),
-        answerRevealed: false,
         pointsAssigned: false,
         phase: "introducingCategory",
         teamsWrong: new Set()
@@ -62,23 +61,22 @@ export function createClue(round) {
 };
 
 export function progress(round) {
+    if (allQuestionsAnswered(round)) {
+        round.phase = "complete";
+        return;
+    }
     if (round.phase === "introducingCategory") {
         round.phase = "playing";
         return
     }
+
     const currentCategory = getCurrentCategory(round);
-    if (round.phraseIdx < currentCategory.phrases.length - 1) {
-        round.phraseIdx++;
-    } else {
-        round.phraseIdx = 0;
+    if (toNextCategory(round.phraseIdx, currentCategory)) {
         round.categoryIdx++;
         round.phase = "introducingCategory";
     }
 
-    if (round.categoryIdx === round.categories.length) {
-        round.phase = "complete";
-        return
-    }
+    round.phraseIdx = (round.phraseIdx + 1) % currentCategory.phrases.length;
     createClue(round);
     round.pointsAssigned = false;
     round.teamsWrong.clear();
@@ -86,4 +84,13 @@ export function progress(round) {
 
 export function markTeamWrong(team, round) {
     round.teamsWrong.add(team.name);
+}
+
+export function allQuestionsAnswered(round) {
+    return round.categoryIdx === round.categories.length - 1
+        && round.phraseIdx === round.categories.at(-1).phrases.length - 1;
+}
+
+function toNextCategory(phraseIdx, currentCategory) {
+    return phraseIdx === currentCategory.phrases.length - 1;
 }

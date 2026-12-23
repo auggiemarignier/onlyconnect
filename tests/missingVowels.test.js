@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createClue, createMissingVowels, progress, removeVowels, scrambleSpaces } from "../missingVowels.js";
+import { allQuestionsAnswered, createClue, createMissingVowels, progress, removeVowels, scrambleSpaces } from "../missingVowels.js";
 
 const roundData = {
     categories: [
@@ -107,3 +107,12 @@ test("Progress to the next phrase when phrases left in category", () => {
     assert.equal(round.phraseIdx, 1);
     assert.equal(round.currentClue.replaceAll(" ", ""), "MSTRMND")
 });
+
+test("All questions answered", () => {
+    const round = createMissingVowels(roundData);
+    round.phase = "playing"
+    round.phraseIdx = 3;
+    round.categoryIdx = roundData.categories.length - 1;
+
+    assert.ok(allQuestionsAnswered(round));
+})
