@@ -30,12 +30,16 @@
         <div class="answer" hidden>
             <p id="connection"></p>
         </div>
-
+        
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
             <button id="revealClue">Reveal Next Clue</button>
-            <button id="revealAnswer">Reveal Answer</button>
+            <button id="offerBonus">Offer Bonus</button>
+            <button id="buzzer">Buzz</button>
+            <button id="revealAnswer" hidden>Reveal Answer</button>
             <button id="finishQuestion">Finish Question</button>
         </div>
+
+        <div class="scoreboard" id="pointsButtonsContainer"></div>
     </section>
 
     <section id="wallScreen" hidden>
@@ -71,10 +75,10 @@
 
     <section id="roundCompleteScreen" hidden>
         <h2>Round Complete</h2>
+        <div id="scoreboard"></div>
         <button id="nextRound">Next Round</button>
     </section>
 
-    <div id="scoreboard"></div>
     <button id="reset">Reset Quiz</button>
 </body>
 

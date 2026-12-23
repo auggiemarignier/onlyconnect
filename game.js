@@ -1,7 +1,10 @@
 import { createMissingVowels } from "./missingVowels.js";
 import { createWall, getWallPoints } from "./wall.js";
 
-export function pointsAvailable(nCluesRevealed) {
+export function pointsAvailable(phase, nCluesRevealed, bonus = 1) {
+    if (phase === "offeringBonus") {
+        return bonus;
+    }
     const pointsMapping = { 0: 0, 1: 5, 2: 3, 3: 2, 4: 1 };
     return pointsMapping[nCluesRevealed];
 }
@@ -43,8 +46,9 @@ export function getVisibleClues(question) {
 function getQuestionScore(question, roundId) {
     switch (roundId) {
         case "connections":
+            return pointsAvailable(question.phase, question.nCluesRevealed, 1);
         case "sequences":
-            return pointsAvailable(question.nCluesRevealed);
+            return pointsAvailable(question.phase, question.nCluesRevealed, 2);
         case "wall":
             return getWallPoints(question);
         case "missingVowels":
@@ -103,6 +107,7 @@ function createQuestion(questionData) {
         nCluesRevealed: 0,
         answerRevealed: false,
         pointsAssigned: false,
+        phase: "playing"
     }
 }
 
@@ -160,4 +165,21 @@ export function nextRound(gameState) {
     else {
         console.log("Game over");
     }
+}
+
+export function buzzIn(question) {
+    if (question.phase !== "playing") {
+        return;
+    }
+
+    question.phase = "buzzed";
+}
+
+export function offerBonus(question) {
+    if (question.phase !== "buzzed") {
+        return;
+    }
+
+    question.phase = "offeringBonus";
+    question.nCluesRevealed = question.clues.length;
 }
