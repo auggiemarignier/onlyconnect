@@ -138,6 +138,7 @@ p {
     color: var(--background);
     padding: 30px;
     border-radius: var(--radius);
+    text-align: center;
 }
 
 #wall {

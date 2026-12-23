@@ -228,6 +228,36 @@
                     ]
                 }
             ]
+        },
+        {
+            "id": "missingVowels",
+            "name": "Missing Vowels",
+            "questions": [
+                {
+                    "id": 1,
+                    "hieroglyph": "Lion",
+                    "categories": [
+                        {
+                            "name": "British quiz shows",
+                            "phrases": [
+                                "Only Connect",
+                                "Mastermind",
+                                "University Challenge",
+                                "The Wheel"
+                            ]
+                        },
+                        {
+                            "name": "Chemical elements",
+                            "phrases": [
+                                "Hydrogen",
+                                "Gold",
+                                "Nitrogen",
+                                "Argon"
+                            ]
+                        }
+                    ]
+                }
+            ]
         }
     ]
 }

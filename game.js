@@ -1,3 +1,4 @@
+import { createMissingVowels } from "./missingVowels.js";
 import { createWall, getWallPoints } from "./wall.js";
 
 export function pointsAvailable(nCluesRevealed) {
@@ -15,6 +16,8 @@ export function canAwardPoints(question, roundId) {
         case "wall":
             return question.phase == "complete"
                 && !question.pointsAssigned;
+        case "missingVowels":
+            return !question.pointsAssigned
         default:
             return false;
     }
@@ -43,6 +46,8 @@ function getQuestionScore(question, roundId) {
             return pointsAvailable(question.nCluesRevealed);
         case "wall":
             return getWallPoints(question);
+        case "missingVowels":
+            return 1;
 
         default:
             throw new Error(`Unsupported Round: ${roundId}.`)
@@ -56,6 +61,16 @@ export function awardPoints(team, question, roundId) {
     }
     team.score += getQuestionScore(question, roundId);
     question.pointsAssigned = true;
+}
+
+export function deductPoint(team, question, roundId) {
+    if (!roundId === "missingVowels") {
+        return;
+    }
+    if (!canAwardPoints(question, roundId)) {
+        return;
+    }
+    team.score -= 1;
 }
 
 function clearScores(teams) {
@@ -106,14 +121,23 @@ export function selectQuestion(gameState, id) {
         return;
     }
 
-    if ((round.id === "connections") || (round.id === "sequences")) {
-        gameState.currentQuestion = createQuestion(questionData);
-        gameState.screen = "question";
-    } else if (round.id === "wall") {
-        gameState.currentQuestion = createWall(questionData);
-        gameState.screen = "wall";
-    } else {
-        throw new Error(`Unsupported Round: ${round.id}`);
+    switch (round.id) {
+        case "connections":
+        case "sequences":
+            gameState.currentQuestion = createQuestion(questionData);
+            gameState.screen = "question";
+            break;
+        case "wall":
+            gameState.currentQuestion = createWall(questionData);
+            gameState.screen = "wall";
+            break;
+        case "missingVowels":
+            gameState.currentQuestion = createMissingVowels(questionData);
+            gameState.screen = "missingVowels";
+            break;
+        default:
+            throw new Error(`Unsupported Round: ${round.id}`);
+
     }
 }
 

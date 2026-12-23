@@ -40,15 +40,16 @@ export function createMissingVowels(roundData) {
         currentClue: processPhrase(firstPhrase),
         answerRevealed: false,
         pointsAssigned: false,
-        phase: "playing",
+        phase: "introducingCategory",
+        teamsWrong: new Set()
     };
 };
 
-function getCurrentCategory(round) {
+export function getCurrentCategory(round) {
     return round.categories[round.categoryIdx];
 }
 
-function getCurrentPhrase(round) {
+export function getCurrentPhrase(round) {
     return getCurrentCategory(round).phrases[round.phraseIdx];
 };
 
@@ -61,12 +62,28 @@ export function createClue(round) {
 };
 
 export function progress(round) {
+    if (round.phase === "introducingCategory") {
+        round.phase = "playing";
+        return
+    }
     const currentCategory = getCurrentCategory(round);
     if (round.phraseIdx < currentCategory.phrases.length - 1) {
         round.phraseIdx++;
     } else {
         round.phraseIdx = 0;
         round.categoryIdx++;
+        round.phase = "introducingCategory";
+    }
+
+    if (round.categoryIdx === round.categories.length) {
+        round.phase = "complete";
+        return
     }
     createClue(round);
+    round.pointsAssigned = false;
+    round.teamsWrong.clear();
 };
+
+export function markTeamWrong(team, round) {
+    round.teamsWrong.add(team.name);
+}

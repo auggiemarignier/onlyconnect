@@ -14,8 +14,10 @@ export function displayScreen(screen) {
     document.getElementById("selectionScreen").hidden = screen !== "selection";
 
     document.getElementById("questionScreen").hidden = screen !== "question";
-    
+
     document.getElementById("wallScreen").hidden = screen !== "wall";
+
+    document.getElementById("missingVowelsScreen").hidden = screen !== "missingVowels";
 
     document.getElementById("roundCompleteScreen").hidden = screen !== "roundComplete";
 }
@@ -23,8 +25,10 @@ export function displayScreen(screen) {
 export function displaySelection(gameState, onQuestionSelect) {
     const round = getCurrentRound(gameState);
 
-    const teamDisplay = document.getElementById("currentTeam");
-    teamDisplay.textContent = `${gameState.teams[gameState.activeTeam].name}`;
+    if (!round.id === "missingVowels") {
+        const teamDisplay = document.getElementById("currentTeam");
+        teamDisplay.textContent = `${gameState.teams[gameState.activeTeam].name}`;
+    }
 
     const questionSelector = document.getElementById("questionSelection");
     questionSelector.replaceChildren();
@@ -85,13 +89,17 @@ export function disableAssignPointsButtons(question, roundId) {
     if (!question) {
         return;
     }
+    if (roundId === "missingVowels") {
+        // Missing vowels round has its own special rules
+        return;
+    }
     const buttons = document.querySelectorAll(".assignPointsButton");
     for (const button of buttons) {
         button.disabled = !canAwardPoints(question, roundId);
     }
 }
 
-export function initialiseScoreboard(teams, onAssignPoints) {
+export function initialiseScoreboard(teams, onAssignPoints, onDeductPoints) {
     const scoreboard = document.getElementById("scoreboard");
 
     for (const [teamID, team] of Object.entries(teams)) {
@@ -106,15 +114,26 @@ export function initialiseScoreboard(teams, onAssignPoints) {
         score.id = `${teamID}Score`;
         score.textContent = team.score;
 
-        const button = document.createElement("button");
-        button.className = "assignPointsButton";
-        button.id = `${teamID}AssignPoints`;
-        button.textContent = "Assign Points"
-        button.addEventListener("click", () => {
+        const plusButton = document.createElement("button");
+        plusButton.className = "assignPointsButton";
+        plusButton.id = `${teamID}AssignPoints`;
+        plusButton.name = team.name;
+        plusButton.textContent = "Assign Points"
+        plusButton.addEventListener("click", () => {
             onAssignPoints(team);
         });
 
-        container.append(name, score, button);
+        const minusButton = document.createElement("button");
+        minusButton.className = "assignPointsButton";
+        minusButton.id = `${teamID}DeductPoints`;
+        minusButton.name = team.name
+        minusButton.textContent = "Deduct Point"
+        minusButton.addEventListener("click", () => {
+            onDeductPoints(team);
+        });
+        minusButton.hidden = true;
+
+        container.append(name, score, plusButton, minusButton);
         scoreboard.appendChild(container);
     }
 }

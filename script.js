@@ -6,6 +6,7 @@ import {
     selectQuestion,
     getCurrentRound,
     nextRound,
+    deductPoint,
 } from "./game.js";
 
 import {
@@ -30,6 +31,13 @@ import {
     displayWall,
     revealNextAnswer
 } from "./wallUI.js"
+
+import {
+    revealVowels,
+    displayClue,
+    displayMissingVowels
+} from "./missingVowelsUI.js"
+import { markTeamWrong, progress } from "./missingVowels.js";
 
 console.log("Only Connect has started!");
 
@@ -59,7 +67,7 @@ const episode = await loadEpisode();
 const gameState = {
     teams: teams,
     episode: episode,
-    currentRoundIdx: 2,
+    currentRoundIdx: 3,
     currentQuestion: null,
     playedQuestions: new Set(),
     activeTeam: "teamA",
@@ -90,6 +98,10 @@ function render() {
                 handleClueSelection(gameState.currentQuestion);
                 render();
             });
+            break;
+
+        case "missingVowels":
+            displayMissingVowels(gameState.currentQuestion, gameState.teams);
             break;
     }
     disableAssignPointsButtons(gameState.currentQuestion, getCurrentRound(gameState).id);
@@ -170,9 +182,28 @@ document.getElementById("incorrectWallConnection").addEventListener(
         render();
     }
 );
+document.getElementById("revealVowels").addEventListener(
+    "click",
+    () => {
+        revealVowels(gameState.currentQuestion);
+        render();
+    }
+);
+document.getElementById("nextPhrase").addEventListener(
+    "click",
+    () => {
+        progress(gameState.currentQuestion);
+        displayClue(gameState.currentQuestion);
+        render();
+    }
+);
 
 initialiseScoreboard(teams, team => {
     awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    render();
+}, team => {
+    deductPoint(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    markTeamWrong(team, gameState.currentQuestion);
     render();
 });
 

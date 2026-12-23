@@ -88,6 +88,7 @@ test("First clue is generated on initialisation of round", () => {
 test("Progress to next category when no phrases left in category", () => {
     const round = createMissingVowels(roundData);
     round.phraseIdx = 3;
+    round.phase = "playing";
 
     progress(round);
 
@@ -98,7 +99,8 @@ test("Progress to next category when no phrases left in category", () => {
 
 test("Progress to the next phrase when phrases left in category", () => {
     const round = createMissingVowels(roundData);
-    
+    round.phase = "playing";
+
     progress(round);
 
     assert.equal(round.categoryIdx, 0);
