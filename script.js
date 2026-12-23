@@ -126,6 +126,14 @@ document.getElementById("reset").addEventListener(
     "click",
     () => {
         resetGameState(gameState);
+        initialiseScoreboard(teams, team => {
+            awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+            render();
+        }, team => {
+            deductPoint(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+            markTeamWrong(team, gameState.currentQuestion);
+            render();
+        });
         render();
     }
 );

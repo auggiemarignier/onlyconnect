@@ -101,6 +101,7 @@ export function disableAssignPointsButtons(question, roundId) {
 
 export function initialiseScoreboard(teams, onAssignPoints, onDeductPoints) {
     const scoreboard = document.getElementById("scoreboard");
+    scoreboard.replaceChildren();
 
     for (const [teamID, team] of Object.entries(teams)) {
         const container = document.createElement("div");
@@ -119,6 +120,7 @@ export function initialiseScoreboard(teams, onAssignPoints, onDeductPoints) {
         plusButton.id = `${teamID}AssignPoints`;
         plusButton.name = team.name;
         plusButton.textContent = "Assign Points"
+        plusButton.disabled = true;
         plusButton.addEventListener("click", () => {
             onAssignPoints(team);
         });
@@ -128,6 +130,7 @@ export function initialiseScoreboard(teams, onAssignPoints, onDeductPoints) {
         minusButton.id = `${teamID}DeductPoints`;
         minusButton.name = team.name
         minusButton.textContent = "Deduct Point"
+        plusButton.disabled = true;
         minusButton.addEventListener("click", () => {
             onDeductPoints(team);
         });
