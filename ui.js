@@ -82,7 +82,7 @@ export function displayAnswer(question) {
         return;
     }
     document.getElementById("connection").textContent = question.answer;
-    document.getElementById("answer").hidden = !question.answerRevealed;
+    document.querySelector(".answer").hidden = !question.answerRevealed;
 }
 
 export function disableAssignPointsButtons(question, roundId) {
