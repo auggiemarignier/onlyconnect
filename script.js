@@ -147,6 +147,11 @@ document.getElementById("finishQuestion").addEventListener(
 document.getElementById("finishWallQuestion").addEventListener(
     "click",
     () => {
+        if (gameState.currentQuestion.phase === "solving") {
+            gameState.currentQuestion.phase = "frozen";
+            render();
+            return;
+        }
         finishQuestion(gameState)
         render();
     }

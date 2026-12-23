@@ -129,7 +129,7 @@ export function selectQuestion(gameState, id) {
             gameState.screen = "question";
             break;
         case "wall":
-            gameState.currentQuestion = createWall(questionData);
+            gameState.currentQuestion = createWall(questionData, gameState.activeTeam);
             gameState.screen = "wall";
             break;
         case "missingVowels":
