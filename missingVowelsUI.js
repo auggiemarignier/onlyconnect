@@ -17,7 +17,7 @@ export function displayMissingVowels(round, teams) {
 
         for (const [teamId, team] of Object.entries(teams)) {
             if (button.id.includes(teamId)) {
-                button.disabled = round.teamsWrong.has(team.name) || round.pointsAssigned;
+                button.disabled = round.teamsWrong.has(team.name) || round.pointsAssigned || round.phase !== "playing";
             }
         }
     }

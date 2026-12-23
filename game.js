@@ -18,6 +18,7 @@ export function canAwardPoints(question, roundId) {
                 && !question.pointsAssigned;
         case "missingVowels":
             return !question.pointsAssigned
+                && question.phase === "playing";
         default:
             return false;
     }
