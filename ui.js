@@ -25,7 +25,7 @@ export function displayScreen(screen) {
 export function displaySelection(gameState, onQuestionSelect) {
     const round = getCurrentRound(gameState);
 
-    if (!round.id === "missingVowels") {
+    if (round.id !== "missingVowels") {
         const teamDisplay = document.getElementById("currentTeam");
         teamDisplay.textContent = `${gameState.teams[gameState.activeTeam].name}`;
     }
