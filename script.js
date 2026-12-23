@@ -143,6 +143,13 @@ document.getElementById("finishWallQuestion").addEventListener(
         render();
     }
 );
+document.getElementById("finishMV").addEventListener(
+    "click",
+    () => {
+        finishQuestion(gameState)
+        render();
+    }
+);
 document.getElementById("nextRound").addEventListener(
     "click",
     () => {

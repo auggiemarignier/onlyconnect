@@ -30,12 +30,10 @@ export function displayMissingVowels(round, teams) {
         document.getElementById("missingVowels").textContent = "";
         document.getElementById("nextPhrase").disabled = true;
         document.getElementById("revealVowels").disabled = true;
-
-        document.getElementById("finishQuestion").textContent = "Finish";
     }
 
     document.getElementById("currentCategory").textContent = round.phase === "complete" ? "End of Round!" : `${getCurrentCategory(round).name.toUpperCase()}`;
-    document.getElementById("finishQuestion").hidden = !(round.phase === "complete")
+    document.getElementById("finishMV").hidden = !(round.phase === "complete")
 }
 
 export function displayClue(round) {

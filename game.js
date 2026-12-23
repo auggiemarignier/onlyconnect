@@ -64,7 +64,7 @@ export function awardPoints(team, question, roundId) {
 }
 
 export function deductPoint(team, question, roundId) {
-    if (!roundId === "missingVowels") {
+    if (roundId !== "missingVowels") {
         return;
     }
     if (!canAwardPoints(question, roundId)) {
