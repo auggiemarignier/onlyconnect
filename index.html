@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Only Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="script.js"></script>
+</head>
+
+<body>
+    <h1>Only Connect</h1>
+    <h2 id="roundTitle"></h2>
+
+    <section id="selectionScreen">
+        <p id="currentTeam"></p>
+        <div id="questionSelection"></div>
+    </section>
+
+    <section id="questionScreen" hidden>
+        <div id="clues">
+            <div class="clue">?</div>
+            <div class="clue">?</div>
+            <div class="clue">?</div>
+            <div class="clue">?</div>
+        </div>
+
+        <p id="points"></p>
+
+        <div class="answer" hidden>
+            <p id="connection"></p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+            <button id="revealClue">Reveal Next Clue</button>
+            <button id="revealAnswer">Reveal Answer</button>
+        </div>
+    </section>
+
+    <section id="wallScreen" hidden>
+        <div id="wall"></div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+            <p id="lives"></p>
+            <p id="wallMessage"></p>
+            <p id="time"></p>
+        </div>
+        <div id="wallConnectionAnswer" class="answer" hidden>
+            <p id="wallConnection"></p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px">
+                <button id="correctWallConnection">✅ Correct</button>
+                <button id="incorrectWallConnection">❌ Incorrect</button>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+            <button id="solveWall" hidden>Solve Wall</button>
+            <button id="revealWallConnection" hidden>Reveal Answer</button>
+            <button id="finishWallQuestion" hidden>Finish Question</button>
+        </div>
+    </section>
+
+    <section id="missingVowelsScreen" hidden>
+        <p id="currentCategory"></p>
+        <div class="answer" id="missingVowels"></div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px">
+            <button id="nextPhrase">Next Phrase</button>
+            <button id="revealVowels">Reveal Answer</button>
+        </div>
+    </section>
+
+    <section id="roundCompleteScreen" hidden>
+        <h2>Round Complete</h2>
+        <button id="nextRound">Next Round</button>
+    </section>
+
+    <div id="scoreboard"></div>
+    <button id="finishQuestion">Finish Question</button>
+    <button id="reset">Reset Quiz</button>
+</body>
+
+</html>

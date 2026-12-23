@@ -1,0 +1,210 @@
+import {
+    awardPoints,
+    finishQuestion,
+    resetGameState,
+    revealNextClue,
+    selectQuestion,
+    getCurrentRound,
+    nextRound,
+    deductPoint,
+} from "./game.js";
+
+import {
+    displayQuestion,
+    displayAnswer,
+    displayScoreBoard,
+    initialiseScoreboard,
+    disableAssignPointsButtons,
+    displayScreen,
+    displaySelection,
+    displayRoundHeader,
+} from "./ui.js"
+
+import {
+    handleClueSelection,
+    startWallConnectionsPhase,
+    selectClue,
+    assessConnection
+} from "./wall.js"
+
+import {
+    displayWall,
+    revealNextAnswer
+} from "./wallUI.js"
+
+import {
+    revealVowels,
+    displayClue,
+    displayMissingVowels
+} from "./missingVowelsUI.js"
+import { markTeamWrong, progress } from "./missingVowels.js";
+
+console.log("Only Connect has started!");
+
+const teams = {
+    teamA: {
+        name: "The Mathematicians",
+        score: 0
+    },
+    teamB: {
+        name: "The Scientists",
+        score: 0
+    }
+}
+
+async function loadEpisode() {
+    const response = await fetch("./data/episode.json");
+
+    if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+    }
+
+    return await response.json();
+}
+
+const episode = await loadEpisode();
+
+const gameState = {
+    teams: teams,
+    episode: episode,
+    currentRoundIdx: 0,
+    currentQuestion: null,
+    playedQuestions: new Set(),
+    activeTeam: "teamA",
+    screen: "selection"
+}
+
+function render() {
+    displayScreen(gameState.screen);
+    displayRoundHeader(gameState);
+    displayScoreBoard(gameState.teams);
+
+    switch (gameState.screen) {
+        case "selection":
+            displaySelection(gameState, id => {
+                selectQuestion(gameState, id);
+                render();
+            });
+            break;
+
+        case "question":
+            displayQuestion(gameState.currentQuestion);
+            displayAnswer(gameState.currentQuestion);
+            break;
+
+        case "wall":
+            displayWall(gameState.currentQuestion, id => {
+                selectClue(gameState.currentQuestion, id);
+                handleClueSelection(gameState.currentQuestion);
+                render();
+            });
+            break;
+
+        case "missingVowels":
+            displayMissingVowels(gameState.currentQuestion, gameState.teams);
+            break;
+    }
+    disableAssignPointsButtons(gameState.currentQuestion, getCurrentRound(gameState).id);
+}
+
+document.getElementById("revealClue").addEventListener(
+    "click",
+    () => {
+        revealNextClue(gameState.currentQuestion);
+        displayQuestion(gameState.currentQuestion);
+        disableAssignPointsButtons(gameState.currentQuestion, getCurrentRound(gameState).id);
+    }
+);
+document.getElementById("revealAnswer").addEventListener(
+    "click",
+    () => {
+        gameState.currentQuestion.answerRevealed = true;
+        displayAnswer(gameState.currentQuestion);
+    }
+)
+document.getElementById("reset").addEventListener(
+    "click",
+    () => {
+        resetGameState(gameState);
+        render();
+    }
+);
+document.getElementById("finishQuestion").addEventListener(
+    "click",
+    () => {
+        finishQuestion(gameState)
+        render();
+    }
+);
+document.getElementById("finishWallQuestion").addEventListener(
+    "click",
+    () => {
+        finishQuestion(gameState)
+        render();
+    }
+);
+document.getElementById("nextRound").addEventListener(
+    "click",
+    () => {
+        nextRound(gameState);
+        render();
+    }
+);
+document.getElementById("solveWall").addEventListener(
+    "click",
+    () => {
+        startWallConnectionsPhase(gameState.currentQuestion);
+        render();
+    }
+)
+
+document.getElementById("revealWallConnection").addEventListener(
+    "click",
+    () => {
+        revealNextAnswer(gameState.currentQuestion);
+    }
+);
+document.getElementById("correctWallConnection").addEventListener(
+    "click",
+    () => {
+        assessConnection(gameState.currentQuestion, true);
+        document.getElementById("wallConnectionAnswer").hidden = true;
+        document.getElementById("revealWallConnection").hidden = false
+        render();
+    }
+);
+document.getElementById("incorrectWallConnection").addEventListener(
+    "click",
+    () => {
+        assessConnection(gameState.currentQuestion, false);
+        document.getElementById("wallConnectionAnswer").hidden = true;
+        document.getElementById("revealWallConnection").hidden = false
+        render();
+    }
+);
+document.getElementById("revealVowels").addEventListener(
+    "click",
+    () => {
+        revealVowels(gameState.currentQuestion);
+        render();
+    }
+);
+document.getElementById("nextPhrase").addEventListener(
+    "click",
+    () => {
+        progress(gameState.currentQuestion);
+        displayClue(gameState.currentQuestion);
+        render();
+    }
+);
+
+initialiseScoreboard(teams, team => {
+    awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    render();
+}, team => {
+    deductPoint(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    markTeamWrong(team, gameState.currentQuestion);
+    render();
+});
+
+render();
