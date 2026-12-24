@@ -184,3 +184,11 @@ p {
     border: 0;
     opacity: 1;
 }
+
+#reset {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    border: 0;
+    color: var(--text-secondary);
+}
