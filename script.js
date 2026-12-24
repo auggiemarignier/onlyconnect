@@ -108,6 +108,7 @@ function render() {
             displayMissingVowels(gameState.currentQuestion, gameState.teams);
             break;
     }
+    document.getElementById("nextRound").hidden = gameState.currentRoundIdx === gameState.episode.rounds.length - 1;
 }
 
 document.getElementById("revealClue").addEventListener(
