@@ -7,17 +7,19 @@ import {
     getCurrentRound,
     nextRound,
     deductPoint,
+    buzzIn,
+    offerBonus,
 } from "./game.js";
 
 import {
     displayQuestion,
     displayAnswer,
-    displayScoreBoard,
-    initialiseScoreboard,
-    disableAssignPointsButtons,
+    displayScoreboard,
     displayScreen,
     displaySelection,
     displayRoundHeader,
+    initialisePointsButtons,
+    enableRelevantPointsButton,
 } from "./ui.js"
 
 import {
@@ -29,13 +31,15 @@ import {
 
 import {
     displayWall,
-    revealNextAnswer
+    revealNextAnswer,
+    initialiseWallPointsButtons,
 } from "./wallUI.js"
 
 import {
     revealVowels,
     displayClue,
-    displayMissingVowels
+    displayMissingVowels,
+    initialiseMissingVowelsPointsButtons
 } from "./missingVowelsUI.js"
 import { markTeamWrong, progress } from "./missingVowels.js";
 
@@ -53,7 +57,8 @@ const teams = {
 }
 
 async function loadEpisode() {
-    const response = await fetch("./data/episode.json");
+    const episodeUrl = new URLSearchParams(window.location.search).get("episode") ?? "./data/episode.json";
+    const response = await fetch(episodeUrl);
 
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status}`);
@@ -77,7 +82,7 @@ const gameState = {
 function render() {
     displayScreen(gameState.screen);
     displayRoundHeader(gameState);
-    displayScoreBoard(gameState.teams);
+    displayScoreboard(gameState.teams);
 
     switch (gameState.screen) {
         case "selection":
@@ -104,7 +109,7 @@ function render() {
             displayMissingVowels(gameState.currentQuestion, gameState.teams);
             break;
     }
-    disableAssignPointsButtons(gameState.currentQuestion, getCurrentRound(gameState).id);
+    document.getElementById("nextRound").hidden = gameState.currentRoundIdx === gameState.episode.rounds.length - 1;
 }
 
 document.getElementById("revealClue").addEventListener(
@@ -112,7 +117,6 @@ document.getElementById("revealClue").addEventListener(
     () => {
         revealNextClue(gameState.currentQuestion);
         displayQuestion(gameState.currentQuestion);
-        disableAssignPointsButtons(gameState.currentQuestion, getCurrentRound(gameState).id);
     }
 );
 document.getElementById("revealAnswer").addEventListener(
@@ -120,12 +124,38 @@ document.getElementById("revealAnswer").addEventListener(
     () => {
         gameState.currentQuestion.answerRevealed = true;
         displayAnswer(gameState.currentQuestion);
+        enableRelevantPointsButton(gameState);
+        render();
     }
-)
+);
+document.getElementById("buzzer").addEventListener(
+    "click",
+    () => {
+        buzzIn(gameState.currentQuestion);
+        render();
+    }
+);
+document.getElementById("offerBonus").addEventListener(
+    "click",
+    () => {
+        offerBonus(gameState.currentQuestion);
+        render();
+    }
+);
 document.getElementById("reset").addEventListener(
     "click",
     () => {
         resetGameState(gameState);
+        initialisePointsButtons(teams, team => {
+            awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+            enableRelevantPointsButton(gameState);
+            render();
+        }, team => {
+            deductPoint(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+            enableRelevantPointsButton(gameState);
+            markTeamWrong(team, gameState.currentQuestion);
+            render();
+        });
         render();
     }
 );
@@ -137,6 +167,18 @@ document.getElementById("finishQuestion").addEventListener(
     }
 );
 document.getElementById("finishWallQuestion").addEventListener(
+    "click",
+    () => {
+        if (gameState.currentQuestion.phase === "solving") {
+            gameState.currentQuestion.phase = "frozen";
+            render();
+            return;
+        }
+        finishQuestion(gameState)
+        render();
+    }
+);
+document.getElementById("finishMV").addEventListener(
     "click",
     () => {
         finishQuestion(gameState)
@@ -162,6 +204,7 @@ document.getElementById("revealWallConnection").addEventListener(
     "click",
     () => {
         revealNextAnswer(gameState.currentQuestion);
+        render();
     }
 );
 document.getElementById("correctWallConnection").addEventListener(
@@ -198,13 +241,27 @@ document.getElementById("nextPhrase").addEventListener(
     }
 );
 
-initialiseScoreboard(teams, team => {
+initialisePointsButtons(teams, team => {
+    awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    enableRelevantPointsButton(gameState);
+    render();
+}, team => {
+    deductPoint(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    markTeamWrong(team, gameState.currentQuestion);
+    enableRelevantPointsButton(gameState);
+    render();
+});
+initialiseWallPointsButtons(teams, team => {
+    awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    render();
+});
+initialiseMissingVowelsPointsButtons(teams, team => {
     awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
     render();
 }, team => {
     deductPoint(team, gameState.currentQuestion, getCurrentRound(gameState).id);
     markTeamWrong(team, gameState.currentQuestion);
     render();
-});
+})
 
 render();

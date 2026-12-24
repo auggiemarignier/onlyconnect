@@ -19,10 +19,12 @@ export function displayWall(wall, onClueSelect) {
         displayRemainingClues(wall, wallContainer, onClueSelect);
     }
 
-    document.getElementById("solveWall").hidden = !(wall.phase === "frozen")
-    document.getElementById("revealWallConnection").hidden = !(wall.phase === "connections");
-
-
+    document.getElementById("finishWallQuestion").hidden = (wall.phase !== "solving" && !wall.pointsAssigned);
+    document.getElementById("solveWall").hidden = wall.phase !== "frozen"
+    document.getElementById("revealWallConnection").hidden = wall.phase !== "connections";
+    
+    enableRelevantTeamPointsAssignment(wall);
+    
     displayLives(wall);
     displayWallMessage(wall);
     displayRemainingTime(wall);
@@ -76,6 +78,12 @@ function displayWallMessage(wall) {
         message = "Wall Frozen: No More Lives...";
     } else if (hasNoTimeRemaining(wall)) {
         message = "Wall Frozen: Out Of Time...";
+    } else if (wall.phase === "frozen") {  // e.g. manually
+        message = "Wall Frozen...";
+    } else if (wall.phase === "connections") {
+        message = "Connections";
+    } else if (wall.phase === "complete") {
+        message = "Wall Complete";
     } else {
         message = `Select ${4 - wall.selectedClues.size} clues`;
     }
@@ -97,4 +105,40 @@ export function revealNextAnswer(wall) {
     const answer = wall.groups[groupInds[wall.nRevealed]].answer
     document.getElementById("wallConnection").textContent = `${answer}`;
 
+}
+
+function enableRelevantTeamPointsAssignment(wall) {
+    const buttons = document.querySelectorAll(".assignPointsButton");
+    for (const button of buttons) {
+        button.disabled = !button.id.includes(wall.team);
+        }
+}
+
+export function initialiseWallPointsButtons(teams, onAssignPoints) {
+    const scoreboard = document.getElementById("wallPointsButtonContainer");
+    scoreboard.replaceChildren();
+
+    for (const [teamID, team] of Object.entries(teams)) {
+        const container = document.createElement("div");
+        container.classList.add("pointsButtons");
+        const name = document.createElement("h4");
+        name.textContent = team.name;
+
+        const plusButton = document.createElement("button");
+        plusButton.className = "assignPointsButton";
+        plusButton.id = `${teamID}AssignWallPoints`;
+        plusButton.name = team.name;
+        plusButton.textContent = "Assign Points"
+        plusButton.disabled = true;
+        plusButton.addEventListener("click", () => {
+            onAssignPoints(team);
+        });
+
+        const buttons = document.createElement("div");
+        buttons.className = "buttons";
+        buttons.append(plusButton)
+
+        container.append(name, buttons);
+        scoreboard.appendChild(container);
+    }
 }

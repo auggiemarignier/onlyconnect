@@ -7,7 +7,7 @@
             "questions": [
                 {
                     "id": 1,
-                    "hieroglyph": "Two Reeds",
+                    "hieroglyph": "𓇌",
                     "clues": [
                         "Mercury",
                         "Venus",
@@ -18,7 +18,7 @@
                 },
                 {
                     "id": 2,
-                    "hieroglyph": "Lion",
+                    "hieroglyph": "𓃭",
                     "clues": [
                         "Diamond",
                         "Graphite",
@@ -29,7 +29,7 @@
                 },
                 {
                     "id": 3,
-                    "hieroglyph": "Water",
+                    "hieroglyph": "𓈗",
                     "clues": [
                         "January",
                         "March",
@@ -40,7 +40,7 @@
                 },
                 {
                     "id": 4,
-                    "hieroglyph": "Eye of Horus",
+                    "hieroglyph": "𓂀",
                     "clues": [
                         "Crust",
                         "Mantle",
@@ -51,7 +51,7 @@
                 },
                 {
                     "id": 5,
-                    "hieroglyph": "Horned Viper",
+                    "hieroglyph": "𓆑",
                     "clues": [
                         "Luke",
                         "Leia",
@@ -62,7 +62,7 @@
                 },
                 {
                     "id": 6,
-                    "hieroglyph": "Twisted Flax",
+                    "hieroglyph": "𓎛",
                     "clues": [
                         "Gibson",
                         "Fender",
@@ -79,7 +79,7 @@
             "questions": [
                 {
                     "id": 1,
-                    "hieroglyph": "Two Reeds",
+                    "hieroglyph": "𓇌",
                     "clues": [
                         "Mercury",
                         "Venus",
@@ -89,7 +89,7 @@
                 },
                 {
                     "id": 2,
-                    "hieroglyph": "Lion",
+                    "hieroglyph": "𓃭",
                     "clues": [
                         "2",
                         "3",
@@ -99,7 +99,7 @@
                 },
                 {
                     "id": 3,
-                    "hieroglyph": "Water",
+                    "hieroglyph": "𓈗",
                     "clues": [
                         "January",
                         "March",
@@ -109,7 +109,7 @@
                 },
                 {
                     "id": 4,
-                    "hieroglyph": "Eye of Horus",
+                    "hieroglyph": "𓂀",
                     "clues": [
                         "Crust",
                         "Mantle",
@@ -119,7 +119,7 @@
                 },
                 {
                     "id": 5,
-                    "hieroglyph": "Horned Viper",
+                    "hieroglyph": "𓆑",
                     "clues": [
                         "🟨",
                         "🟩",
@@ -129,7 +129,7 @@
                 },
                 {
                     "id": 6,
-                    "hieroglyph": "Twisted Flax",
+                    "hieroglyph": "𓎛",
                     "clues": [
                         "Leeds",
                         "Folkestone",
@@ -145,7 +145,7 @@
             "questions": [
                 {
                     "id": 1,
-                    "hieroglyph": "Lion",
+                    "hieroglyph": "𓃭",
                     "groups": [
                         {
                             "clues": [
@@ -187,7 +187,7 @@
                 },
                 {
                     "id": 2,
-                    "hieroglyph": "Water",
+                    "hieroglyph": "𓈗",
                     "groups": [
                         {
                             "clues": [
@@ -235,7 +235,7 @@
             "questions": [
                 {
                     "id": 1,
-                    "hieroglyph": "Lion",
+                    "hieroglyph": "𓃭",
                     "categories": [
                         {
                             "name": "British quiz shows",

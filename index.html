@@ -30,11 +30,16 @@
         <div class="answer" hidden>
             <p id="connection"></p>
         </div>
-
+        
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
             <button id="revealClue">Reveal Next Clue</button>
-            <button id="revealAnswer">Reveal Answer</button>
+            <button id="offerBonus">Offer Bonus</button>
+            <button id="buzzer">Buzz</button>
+            <button id="revealAnswer" hidden>Reveal Answer</button>
+            <button id="finishQuestion">Finish Question</button>
         </div>
+
+        <div class="scoreboard" id="pointsButtonsContainer"></div>
     </section>
 
     <section id="wallScreen" hidden>
@@ -54,8 +59,9 @@
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
             <button id="solveWall" hidden>Solve Wall</button>
             <button id="revealWallConnection" hidden>Reveal Answer</button>
-            <button id="finishWallQuestion" hidden>Finish Question</button>
+            <button id="finishWallQuestion">Finish Wall</button>
         </div>
+    <div class="scoreboard" id="wallPointsButtonContainer"></div>
     </section>
 
     <section id="missingVowelsScreen" hidden>
@@ -64,16 +70,17 @@
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px">
             <button id="nextPhrase">Next Phrase</button>
             <button id="revealVowels">Reveal Answer</button>
+            <button id="finishMV" hidden>Finish</button>
         </div>
+    <div class="scoreboard" id="missingVowelsPointsButtonContainers"></div>
     </section>
 
     <section id="roundCompleteScreen" hidden>
         <h2>Round Complete</h2>
+        <div class="scoreboard" id="scoreboard"></div>
         <button id="nextRound">Next Round</button>
     </section>
 
-    <div id="scoreboard"></div>
-    <button id="finishQuestion">Finish Question</button>
     <button id="reset">Reset Quiz</button>
 </body>
 

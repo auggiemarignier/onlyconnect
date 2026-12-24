@@ -32,16 +32,14 @@ body {
 }
 
 .hieroglyph {
-    background: linear-gradient(
-        180deg,
-        #d5e8f8,
-        var(--tile-revealed)
-    );
+    background: linear-gradient(180deg,
+            #d5e8f8,
+            var(--tile-revealed));
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     color: var(--background);
-    padding: 30px;
+    padding: 20px;
     border-radius: var(--radius);
-    font-size: var(--tile-font-size);
+    font-size: 3rem;
 }
 
 .hieroglyph.played {
@@ -53,7 +51,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 120px;
+    min-height: 60px;
     padding: 24px;
     background-color: var(--tile-hidden);
     color: var(--text-secondary);
@@ -63,11 +61,9 @@ body {
 }
 
 .clue.revealed {
-    background: linear-gradient(
-        180deg,
-        #d5e8f8,
-        var(--tile-revealed)
-    );
+    background: linear-gradient(180deg,
+            #d5e8f8,
+            var(--tile-revealed));
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     color: var(--background);
 }
@@ -80,7 +76,7 @@ button {
     padding: 12px 20px;
     font: inherit;
     cursor: pointer;
-    transition: 
+    transition:
         background-color 150ms ease,
         transform 150ms ease;
 }
@@ -118,7 +114,7 @@ p {
     text-align: center;
 }
 
-#scoreboard {
+.scoreboard {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 15px;
@@ -133,12 +129,35 @@ p {
     border-radius: var(--radius);
 }
 
+.pointsButtons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background-color: var(--tile-hidden);
+    color: var(--text-secondary);
+    padding: 10px;
+    border-radius: var(--radius);
+}
+
+.pointsButtons h4 {
+    text-align: center;
+    margin: 0 0 0.5rem;
+}
+
+.pointsButtons .buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 0.75rem;
+}
+
 .answer {
     background-color: var(--tile-revealed);
     color: var(--background);
-    padding: 30px;
+    padding: 10px;
     border-radius: var(--radius);
     text-align: center;
+    margin-bottom: 1rem;
 }
 
 #wall {
@@ -164,4 +183,12 @@ p {
     cursor: default;
     border: 0;
     opacity: 1;
+}
+
+#reset {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    border: 0;
+    color: var(--text-secondary);
 }

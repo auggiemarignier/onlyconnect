@@ -10,9 +10,10 @@ function shuffle(array) {
     return result;
 }
 
-function createWall(wallData) {
+function createWall(wallData, teamId) {
     return {
         ...wallData,
+        team: teamId,
         clues: shuffle(
             wallData.groups.flatMap(group => group.clues)
         ),
