@@ -71,7 +71,7 @@ const episode = await loadEpisode();
 const gameState = {
     teams: teams,
     episode: episode,
-    currentRoundIdx: 3,
+    currentRoundIdx: 0,
     currentQuestion: null,
     playedQuestions: new Set(),
     activeTeam: "teamA",
