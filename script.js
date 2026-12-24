@@ -57,7 +57,8 @@ const teams = {
 }
 
 async function loadEpisode() {
-    const response = await fetch("./data/episode.json");
+    const episodeUrl = new URLSearchParams(window.location.search).get("episode") ?? "./data/episode.json";
+    const response = await fetch(episodeUrl);
 
     if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status}`);
