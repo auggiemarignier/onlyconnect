@@ -38,7 +38,8 @@ import {
 import {
     revealVowels,
     displayClue,
-    displayMissingVowels
+    displayMissingVowels,
+    initialiseMissingVowelsPointsButtons
 } from "./missingVowelsUI.js"
 import { markTeamWrong, progress } from "./missingVowels.js";
 
@@ -70,7 +71,7 @@ const episode = await loadEpisode();
 const gameState = {
     teams: teams,
     episode: episode,
-    currentRoundIdx: 2,
+    currentRoundIdx: 3,
     currentQuestion: null,
     playedQuestions: new Set(),
     activeTeam: "teamA",
@@ -252,5 +253,13 @@ initialiseWallPointsButtons(teams, team => {
     awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
     render();
 });
+initialiseMissingVowelsPointsButtons(teams, team => {
+    awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    render();
+}, team => {
+    deductPoint(team, gameState.currentQuestion, getCurrentRound(gameState).id);
+    markTeamWrong(team, gameState.currentQuestion);
+    render();
+})
 
 render();

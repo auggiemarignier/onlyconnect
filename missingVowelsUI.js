@@ -3,18 +3,6 @@ import { getCurrentPhrase, getCurrentCategory } from "./missingVowels.js"
 export function displayMissingVowels(round, teams) {
     const buttons = document.querySelectorAll(".assignPointsButton")
     for (const button of buttons) {
-        button.hidden = false;
-
-        // This next bit seems fragile/hacky
-        if (button.id.includes("Assign")) {
-            button.textContent = "✅";
-        }
-        else if (button.id.includes("Deduct")) {
-            button.textContent = "❌";
-        } else {
-            throw new Error("Could not modify scoring buttons.")
-        }
-
         for (const [teamId, team] of Object.entries(teams)) {
             if (button.id.includes(teamId)) {
                 button.disabled = round.teamsWrong.has(team.name) || round.pointsAssigned || round.phase !== "playing";
@@ -52,4 +40,41 @@ export function revealVowels(round) {
     document.getElementById("missingVowels").textContent = getCurrentPhrase(round).toUpperCase();
     document.getElementById("nextPhrase").disabled = false;
     document.getElementById("revealVowels").disabled = true;
+}
+
+export function initialiseMissingVowelsPointsButtons(teams, onAssignPoints, onDeductPoints) {
+    const scoreboard = document.getElementById("missingVowelsPointsButtonContainers");
+    scoreboard.replaceChildren();
+
+    for (const [teamID, team] of Object.entries(teams)) {
+        const container = document.createElement("div");
+        container.classList.add("pointsButtons");
+        const name = document.createElement("h4");
+        name.textContent = team.name;
+
+        const plusButton = document.createElement("button");
+        plusButton.className = "assignPointsButton";
+        plusButton.id = `${teamID}AssignMVPoints`;
+        plusButton.name = team.name;
+        plusButton.textContent = "✅"
+        plusButton.addEventListener("click", () => {
+            onAssignPoints(team);
+        });
+
+        const minusButton = document.createElement("button");
+        minusButton.className = "assignPointsButton";
+        minusButton.id = `${teamID}DeductMVPoints`;
+        minusButton.name = team.name
+        minusButton.textContent = "❌"
+        minusButton.addEventListener("click", () => {
+            onDeductPoints(team);
+        });
+
+        const buttons = document.createElement("div");
+        buttons.className = "buttons";
+        buttons.append(plusButton, minusButton)
+
+        container.append(name, buttons);
+        scoreboard.appendChild(container);
+    }
 }
