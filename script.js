@@ -31,7 +31,8 @@ import {
 
 import {
     displayWall,
-    revealNextAnswer
+    revealNextAnswer,
+    initialiseWallPointsButtons,
 } from "./wallUI.js"
 
 import {
@@ -69,7 +70,7 @@ const episode = await loadEpisode();
 const gameState = {
     teams: teams,
     episode: episode,
-    currentRoundIdx: 0,
+    currentRoundIdx: 2,
     currentQuestion: null,
     playedQuestions: new Set(),
     activeTeam: "teamA",
@@ -200,6 +201,7 @@ document.getElementById("revealWallConnection").addEventListener(
     "click",
     () => {
         revealNextAnswer(gameState.currentQuestion);
+        render();
     }
 );
 document.getElementById("correctWallConnection").addEventListener(
@@ -244,6 +246,10 @@ initialisePointsButtons(teams, team => {
     deductPoint(team, gameState.currentQuestion, getCurrentRound(gameState).id);
     markTeamWrong(team, gameState.currentQuestion);
     enableRelevantPointsButton(gameState);
+    render();
+});
+initialiseWallPointsButtons(teams, team => {
+    awardPoints(team, gameState.currentQuestion, getCurrentRound(gameState).id);
     render();
 });
 
